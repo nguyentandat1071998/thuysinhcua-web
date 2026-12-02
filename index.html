@@ -130,6 +130,53 @@ img{max-width:100%;display:block}
 .qr .dl span{color:var(--chu2)}
 .chep{border:0;background:none;color:var(--nuoc);font-weight:700;font-size:13px;padding:0 0 0 6px}
 .xong{display:flex;gap:10px;align-items:center;background:#ECFDF3;border:1px solid #A7F3D0;color:#065F46;border-radius:12px;padding:12px;font-weight:600}
+/* Thẻ sản phẩm: số phân loại */
+.sp .pl-so{font-size:12px;color:var(--chu2)}
+a.nut-them{display:flex;align-items:center;justify-content:center}
+/* Trang sản phẩm */
+.trang-sp{padding-top:14px;padding-bottom:30px}
+.duong{font-size:13px;color:var(--chu2);margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.duong a{color:var(--nuoc);font-weight:600}
+.sp-ct{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;background:#fff;border:1px solid var(--vien);border-radius:18px;padding:20px;box-shadow:var(--bong)}
+@media (max-width:820px){.sp-ct{grid-template-columns:minmax(0,1fr);gap:14px;padding:12px;border-radius:14px}}
+.sp-ct>div{min-width:0}
+.anh-chinh{aspect-ratio:1/1;background:#fff;border:1px solid var(--vien);border-radius:14px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center}
+.anh-chinh img{width:100%;height:100%;object-fit:contain}
+.anh-chinh .trong{font-size:64px;opacity:.35}
+.anh-chinh .mui{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(0,0,0,.15);font-size:18px;font-weight:800;color:var(--xanh)}
+.anh-chinh .mui.trai{left:8px}.anh-chinh .mui.phai{right:8px}
+.anh-nho{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:4px;scrollbar-width:thin}
+.anh-nho button{flex:0 0 64px;height:64px;border-radius:10px;border:2px solid transparent;padding:0;background:var(--xanhnhat);overflow:hidden}
+.anh-nho button.on{border-color:var(--xanh)}
+.anh-nho img{width:100%;height:100%;object-fit:cover}
+.sp-tt h1{font-size:clamp(19px,2.4vw,24px);line-height:1.35;margin:0 0 8px;font-weight:700}
+.sp-meta{font-size:13px;color:var(--chu2);display:flex;gap:6px 14px;flex-wrap:wrap;margin-bottom:12px}
+.gia-khung{background:var(--nen);border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gia-khung .ct-gia{font-size:26px}
+.pl{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:start;margin-bottom:16px}
+@media (max-width:480px){.pl{grid-template-columns:1fr;gap:6px}}
+.pl .nhan{font-size:13.5px;color:var(--chu2);padding-top:8px}
+.pl-ds{display:flex;flex-wrap:wrap;gap:8px}
+.pl-ds button{min-height:38px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--vien);background:#fff;font-size:13.5px;color:var(--chu);display:inline-flex;align-items:center;gap:8px;text-align:left;line-height:1.3}
+.pl-ds button img{width:26px;height:26px;border-radius:6px;object-fit:cover;flex-shrink:0}
+.pl-ds button.on{border-color:var(--xanh);background:var(--xanhnhat);color:var(--xanh);font-weight:700}
+.pl-ds button.het{color:#9AAAA5;border-style:dashed}
+.pl-ds button.het.on{color:var(--vang);border-color:var(--vang);background:#FFF7ED}
+.nut-hang{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.nut-vien2{height:48px;border-radius:12px;border:1.5px solid var(--xanh);background:var(--xanhnhat);color:var(--xanh);font-weight:800;font-size:15px}
+.nut-vien2:disabled{border-color:#CBD5D1;background:#F1F5F3;color:#9AAAA5;cursor:not-allowed}
+.goi-y{font-size:13px;color:var(--vang);min-height:1.2em;margin-top:8px}
+.cam-ket{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;font-size:13px;color:var(--chu2)}
+.cam-ket div{background:var(--nen);border-radius:10px;padding:8px 10px}
+.khoi{background:#fff;border:1px solid var(--vien);border-radius:18px;padding:18px 20px;margin-top:16px;box-shadow:var(--bong)}
+@media (max-width:820px){.khoi{padding:14px;border-radius:14px}}
+.khoi h2{font-size:17px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--vien)}
+.thong-so{display:grid;grid-template-columns:140px 1fr;gap:8px 12px;font-size:14px;margin-bottom:14px}
+.thong-so span{color:var(--chu2)}
+.mo-ta-chu{white-space:pre-line;font-size:14.5px;line-height:1.7;color:var(--chu);overflow-wrap:anywhere}
+.mo-ta-chu.gon{max-height:420px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 75%,transparent)}
+.xem-them-mt{display:flex;justify-content:center;margin-top:10px}
+.luoi-ngang{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,200px);gap:12px;overflow-x:auto;padding-bottom:6px}
 /* Chân trang */
 .chan{background:#0B3B30;color:#D5E8E1;margin-top:10px}
 .chan .khung{padding:28px 16px;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:20px}
@@ -197,7 +244,7 @@ img{max-width:100%;display:block}
 const API = 'https://cua-video-upload.nguyentandat1071998.workers.dev/web';
 const SHOP = { ten: 'CUA Aquarium', sdt: '0707519198' };
 const MOI_TRANG = 40;
-let DS = [], NHOM = [], loc = { n1: '', n2: '', q: '', sx: '', con: false }, soHien = MOI_TRANG, dangTai = true, loiTai = '';
+let DS = [], GOM = [], GOM_MAP = new Map(), BT_MAP = new Map(), NHOM = [], loc = { n1: '', n2: '', q: '', sx: '', con: false }, soHien = MOI_TRANG, dangTai = true, loiTai = '';
 let gio = docGio();
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString('vi-VN') + 'đ';
@@ -216,7 +263,8 @@ async function taiHang() {
     const j = await r.json();
     if (!j.ok) throw new Error(j.loi || 'Lỗi');
     DS = j.sp || [];
-    const dem = new Map(); DS.forEach(s => s.n1 && dem.set(s.n1, (dem.get(s.n1) || 0) + 1));
+    gomNhom();
+    const dem = new Map(); GOM.forEach(s => s.n1 && dem.set(s.n1, (dem.get(s.n1) || 0) + 1));
     NHOM = [...dem].sort((a, b) => b[1] - a[1]).map(x => x[0]);
     // Giỏ: cập nhật giá / bỏ mã không còn bán
     const truoc = gio.length;
@@ -226,6 +274,34 @@ async function taiHang() {
   } catch(e) { loiTai = 'Không tải được danh sách sản phẩm. Vui lòng thử lại.'; }
   dangTai = false; dinhTuyen();
 }
+
+// Gộp các mã cùng loại (cùng tên chung) thành 1 sản phẩm có nhiều phân loại — như trên sàn
+const ssTen = (a, b) => String(a).localeCompare(String(b), 'vi', { numeric: true, sensitivity: 'base' });
+function chungDau(ds) {
+  if (!ds.length) return '';
+  let p = ds[0];
+  for (const t of ds) { let i = 0; while (i < p.length && i < t.length && p[i] === t[i]) i++; p = p.slice(0, i); }
+  return p.replace(/[\s\-–(,|:]+$/, '').trim();
+}
+function gomNhom() {
+  const m = new Map();
+  for (const s of DS) { const g = s.g || s.id; if (!m.has(g)) m.set(g, []); m.get(g).push(s); }
+  GOM = [...m].map(([g, bt]) => {
+    bt.sort((a, b) => ssTen(a.tt || a.ten, b.tt || b.ten));
+    const f = bt[0];
+    const ten = bt.length > 1 ? (bt.find(b => b.tc)?.tc || (chungDau(bt.map(b => b.ten)).length >= 6 ? chungDau(bt.map(b => b.ten)) : f.ten)) : f.ten;
+    const gias = bt.map(b => b.gia);
+    const conDs = bt.filter(b => b.con);
+    const gMin = Math.min(...(conDs.length ? conDs : bt).map(b => b.gia)), gMax = Math.max(...(conDs.length ? conDs : bt).map(b => b.gia));
+    return { g, ten, bt, gMin, gMax, giaMin: Math.min(...gias), con: conDs.length > 0,
+      anh: (bt.find(b => b.con && b.anh) || bt.find(b => b.anh))?.anh || '',
+      n1: f.n1 || '', n2: f.n2 || '', th: bt.find(b => b.th)?.th || '', lz: bt.find(b => b.lz)?.lz || '',
+      tim: boDau(`${ten} ${bt.map(b => `${b.ten} ${b.ma} ${b.tt || ''}`).join(' ')} ${f.th || ''} ${f.n1 || ''} ${f.n2 || ''}`) };
+  }).sort((a, b) => (b.con - a.con) || ssTen(a.ten, b.ten));
+  GOM_MAP = new Map(GOM.map(x => [x.g, x]));
+  BT_MAP = new Map(); GOM.forEach(x => x.bt.forEach(b => BT_MAP.set(b.id, x)));
+}
+const khoangGia = (x) => x.gMin === x.gMax ? fmt(x.gMin) : `${fmt(x.gMin)} – ${fmt(x.gMax)}`;
 
 function veTrangChu() {
   $('trang').innerHTML = `
@@ -259,18 +335,18 @@ function veTrangChu() {
 function cuonSP(e) { e.preventDefault(); document.getElementById('sanpham')?.scrollIntoView({ behavior: 'smooth' }); }
 function locDS() {
   const q = boDau(loc.q).trim();
-  let ds = DS.filter(s => (!loc.n1 || s.n1 === loc.n1) && (!loc.n2 || s.n2 === loc.n2) && (!loc.con || s.con)
-    && (!q || q.split(/\s+/).every(t => boDau(`${s.ten} ${s.ma} ${s.th} ${s.n1} ${s.n2}`).includes(t))));
-  if (loc.sx === 'tang') ds = [...ds].sort((a, b) => (b.con - a.con) || a.gia - b.gia);
-  else if (loc.sx === 'giam') ds = [...ds].sort((a, b) => (b.con - a.con) || b.gia - a.gia);
-  else if (loc.sx === 'ten') ds = [...ds].sort((a, b) => a.ten.localeCompare(b.ten, 'vi'));
+  let ds = GOM.filter(s => (!loc.n1 || s.n1 === loc.n1) && (!loc.n2 || s.n2 === loc.n2) && (!loc.con || s.con)
+    && (!q || q.split(/\s+/).every(t => s.tim.includes(t))));
+  if (loc.sx === 'tang') ds = [...ds].sort((a, b) => (b.con - a.con) || a.gMin - b.gMin);
+  else if (loc.sx === 'giam') ds = [...ds].sort((a, b) => (b.con - a.con) || b.gMax - a.gMax);
+  else if (loc.sx === 'ten') ds = [...ds].sort((a, b) => ssTen(a.ten, b.ten));
   return ds;
 }
 function veDanhSach() {
   const luoi = $('luoi'); if (!luoi) return;
   const chips = $('chips');
   chips.innerHTML = [['', 'Tất cả'], ...NHOM.map(n => [n, n])].map(([k, t]) => `<button class="chip${loc.n1 === k ? ' on' : ''}" onclick="chonNhom(${esc(JSON.stringify(k))})">${esc(t)}</button>`).join('');
-  const n2 = loc.n1 ? [...new Set(DS.filter(s => s.n1 === loc.n1 && s.n2).map(s => s.n2))] : [];
+  const n2 = loc.n1 ? [...new Set(GOM.filter(s => s.n1 === loc.n1 && s.n2).map(s => s.n2))] : [];
   $('chips2').style.display = n2.length > 1 ? '' : 'none';
   $('chips2').innerHTML = n2.length > 1 ? [['', 'Tất cả ' + loc.n1.toLowerCase()], ...n2.map(n => [n, n])].map(([k, t]) => `<button class="chip${loc.n2 === k ? ' on' : ''}" onclick="chonNhom2(${esc(JSON.stringify(k))})">${esc(t)}</button>`).join('') : '';
   if (dangTai) { luoi.innerHTML = '<div class="trangthai" style="grid-column:1/-1">Đang tải sản phẩm...</div>'; $('xemthem').innerHTML = ''; $('dem').textContent = ''; return; }
@@ -282,12 +358,16 @@ function veDanhSach() {
   $('xemthem').innerHTML = ds.length > soHien ? `<button onclick="soHien+=MOI_TRANG;veDanhSach()">Xem thêm ${Math.min(MOI_TRANG, ds.length - soHien)} sản phẩm</button>` : '';
 }
 function theSP(s) {
+  const lk = `#/sp/${encodeURIComponent(s.g)}`, nhieu = s.bt.length > 1;
   return `<article class="sp">
-    <a class="anh" href="#/sp/${encodeURIComponent(s.id)}">${s.anh ? `<img loading="lazy" src="${anh(s.anh, 400)}" alt="${esc(s.ten)}" onerror="this.remove()">` : ''}<div class="trong" ${s.anh ? 'style="z-index:-1"' : ''}>🌿</div>${s.con ? '' : '<span class="nhan-het">Tạm hết</span>'}</a>
+    <a class="anh" href="${lk}">${s.anh ? `<img loading="lazy" src="${anh(s.anh, 400)}" alt="${esc(s.ten)}" onerror="this.remove()">` : ''}<div class="trong" ${s.anh ? 'style="z-index:-1"' : ''}>🌿</div>${s.con ? '' : '<span class="nhan-het">Tạm hết</span>'}</a>
     <div class="than">
-      <a class="ten" href="#/sp/${encodeURIComponent(s.id)}" title="${esc(s.ten)}">${esc(s.ten)}</a>
-      <div class="gia">${fmt(s.gia)}</div>
-      <div class="duoi"><button class="nut-them" ${s.con ? '' : 'disabled'} onclick="themGio('${esc(s.id)}',1,true)">${s.con ? '+ Thêm vào giỏ' : 'Tạm hết hàng'}</button></div>
+      <a class="ten" href="${lk}" title="${esc(s.ten)}">${esc(s.ten)}</a>
+      <div class="gia">${khoangGia(s)}</div>
+      ${nhieu ? `<div class="pl-so">${s.bt.length} phân loại</div>` : ''}
+      <div class="duoi">${!s.con ? '<button class="nut-them" disabled>Tạm hết hàng</button>'
+        : nhieu ? `<a class="nut-them" href="${lk}">Chọn phân loại</a>`
+        : `<button class="nut-them" onclick="themGio('${esc(s.bt[0].id)}',1,true)">+ Thêm vào giỏ</button>`}</div>
     </div></article>`;
 }
 function chonNhom(k) { loc.n1 = k; loc.n2 = ''; soHien = MOI_TRANG; veDanhSach(); }
@@ -312,10 +392,11 @@ function themGio(id, sl = 1, bao) {
   if (bao) toast('Đã thêm vào giỏ: ' + s.ten);
 }
 function moHop(html) { $('hop').innerHTML = html; $('mo').classList.add('hien'); document.body.style.overflow = 'hidden'; }
-function dongHop() { $('mo').classList.remove('hien'); document.body.style.overflow = ''; if (/^#\/(sp|gio)/.test(location.hash)) history.replaceState(null, '', '#/'); }
+let truocGio = '';
+function dongHop() { $('mo').classList.remove('hien'); document.body.style.overflow = ''; if (location.hash === '#/gio') history.replaceState(null, '', truocGio || '#/'); }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('mo').classList.contains('hien')) dongHop(); });
 function tongGio() { return gio.reduce((a, x) => a + (DS.find(s => s.id === x.id)?.gia || 0) * x.sl, 0); }
-function moGio() { location.hash = '#/gio'; }
+function moGio() { if (location.hash !== '#/gio') truocGio = location.hash || '#/'; location.hash = '#/gio'; }
 function veGio() {
   const dong = gio.map(x => ({ ...x, s: DS.find(s => s.id === x.id) })).filter(x => x.s);
   moHop(`<div class="hop-dau"><b>Giỏ hàng</b><button class="dong" onclick="dongHop()" aria-label="Đóng">✕</button></div>
@@ -385,30 +466,133 @@ async function guiDon(e) {
   } catch(err) { loi.textContent = err.message; nut.disabled = false; nut.textContent = 'Xác nhận đặt hàng'; }
 }
 
-// ===== Chi tiết sản phẩm =====
-function veChiTiet(id) {
-  const s = DS.find(x => x.id === id);
-  if (!s) { if (!dangTai) { toast('Sản phẩm không còn bán'); location.hash = '#/'; } return; }
-  document.title = `${s.ten} – CUA Aquarium`;
-  moHop(`<div class="hop-dau"><b>Chi tiết sản phẩm</b><button class="dong" onclick="dongHop()" aria-label="Đóng">✕</button></div>
-  <div class="hop-than">
-    <div class="ct-anh">${s.anh ? `<img src="${anh(s.anh, 900)}" alt="${esc(s.ten)}">` : ''}</div>
-    <div class="ct-ten">${esc(s.ten)}</div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-      <span class="ct-gia">${fmt(s.gia)}</span>
-      <span class="the-nho${s.con ? '' : ' het'}">${s.con ? '● Còn hàng' : 'Tạm hết hàng'}</span>
+// ===== Trang sản phẩm (1 link cho cả nhóm phân loại) =====
+const anhShp = (id, nho) => `https://down-vn.img.susercontent.com/file/${encodeURIComponent(id)}${nho ? '_tn' : ''}`;
+const MOTA = new Map();
+let CT = null;   // { x, chon, anh: [{u,t}], i, mt }
+let viTriDS = 0;
+async function layMoTa(g) {
+  if (MOTA.has(g)) return MOTA.get(g);
+  try {
+    const j = await fetch(`${API}/mota?g=${encodeURIComponent(g)}`).then(r => r.json());
+    const d = j.ok ? { moTa: j.moTa || '', anh: j.anh || [], anhBt: j.anhBt || {} } : { moTa: '', anh: [], anhBt: {} };
+    MOTA.set(g, d); return d;
+  } catch(e) { return { moTa: '', anh: [], anhBt: {}, loi: true }; }
+}
+function anhBienThe(b) {
+  if (b.anh) return { u: anh(b.anh, 1000), t: anh(b.anh, 160) };
+  const s = CT?.mt?.anhBt?.[b.id];
+  return s ? { u: anhShp(s), t: anhShp(s, 1) } : null;
+}
+function dungBoAnh() {
+  const x = CT.x, ds = [], co = new Set();
+  const them = (a) => { if (a && !co.has(a.u)) { co.add(a.u); ds.push(a); } };
+  (CT.mt?.anh || []).forEach(id => them({ u: anhShp(id), t: anhShp(id, 1) }));
+  x.bt.forEach(b => them(anhBienThe(b)));
+  CT.anh = ds;
+}
+function veTrangSP(g, chon) {
+  let x = GOM_MAP.get(g);
+  if (!x && BT_MAP.has(g)) { x = BT_MAP.get(g); chon = chon || g; }
+  if (!x) {
+    if (dangTai) { $('trang').innerHTML = '<div class="khung"><div class="trangthai">Đang tải sản phẩm...</div></div>'; return; }
+    toast('Sản phẩm không còn bán'); location.hash = '#/'; return;
+  }
+  const b0 = x.bt.find(b => b.id === chon) || (x.bt.length === 1 ? x.bt[0] : null);
+  const cu = CT && CT.x.g === x.g && $('trang-sp');
+  CT = { x, chon: b0?.id || '', anh: cu ? CT.anh : [], i: (b0 && chon && x.bt.length > 1) ? -1 : 0, mt: MOTA.get(x.g) || (cu ? CT.mt : null) };
+  document.title = `${x.ten} – CUA Aquarium`;
+  if (!CT.mt) layMoTa(x.g).then(d => { if (CT?.x.g === x.g) { CT.mt = d; dungBoAnh(); veAnh(); veMoTa(); vePhanLoai(); } });
+  dungBoAnh();
+  if (!cu) window.scrollTo(0, 0);
+  const tuongTu = GOM.filter(s => s.g !== x.g && s.con && ((x.n2 && s.n2 === x.n2) || (!x.n2 && x.n1 && s.n1 === x.n1))).slice(0, 12);
+  $('trang').innerHTML = `<div class="khung trang-sp" id="trang-sp">
+    <div class="duong"><a href="#/">Trang chủ</a>${x.n1 ? ` › <a href="#/" onclick="loc.n1=${esc(JSON.stringify(x.n1))};loc.n2='';viTriDS=0">${esc(x.n1)}</a>` : ''}${x.n2 ? ` › <a href="#/" onclick="loc.n1=${esc(JSON.stringify(x.n1))};loc.n2=${esc(JSON.stringify(x.n2))};viTriDS=0">${esc(x.n2)}</a>` : ''}</div>
+    <div class="sp-ct">
+      <div><div class="anh-chinh" id="anh-chinh"></div><div class="anh-nho" id="anh-nho"></div></div>
+      <div class="sp-tt">
+        <h1>${esc(x.ten)}</h1>
+        <div class="sp-meta">${x.th ? `<span>Thương hiệu: <b>${esc(x.th)}</b></span>` : ''}<span id="ct-ma"></span></div>
+        <div class="gia-khung"><span class="ct-gia" id="ct-gia"></span><span id="ct-ton"></span></div>
+        <div id="ct-pl"></div>
+        <div class="pl"><div class="nhan">Số lượng</div>
+          <div class="sl" style="width:max-content"><button onclick="ctSL(-1)" aria-label="Bớt">−</button><input id="ct-sl" value="1" inputmode="numeric" aria-label="Số lượng"><button onclick="ctSL(1)" aria-label="Thêm">+</button></div></div>
+        <div class="nut-hang">
+          <button class="nut-vien2" id="ct-them" onclick="ctMua(false)">🛒 Thêm vào giỏ</button>
+          <button class="nut-chinh" id="ct-mua" onclick="ctMua(true)">Mua ngay</button>
+        </div>
+        <div class="goi-y" id="ct-goiy"></div>
+        <div class="cam-ket"><div>🚚 Giao hàng toàn quốc</div><div>💵 Thanh toán khi nhận</div><div>📱 Chuyển khoản QR</div><div>💬 Tư vấn miễn phí</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <a class="nut-phu" href="https://zalo.me/0707519198" target="_blank" rel="noopener">💬 Hỏi shop qua Zalo</a>
+          ${x.lz ? `<a class="nut-phu" href="${esc(x.lz)}" target="_blank" rel="noopener">Mua trên Lazada</a>` : ''}
+          <a class="nut-phu" href="https://shopee.vn/cua_aqua" target="_blank" rel="noopener">Shop trên Shopee</a>
+        </div>
+      </div>
     </div>
-    <div style="font-size:13px;color:var(--chu2);margin-bottom:14px">Mã: ${esc(s.ma)}${s.th ? ` · Thương hiệu: ${esc(s.th)}` : ''}${s.n1 ? ` · ${esc(s.n1)}${s.n2 ? ' › ' + esc(s.n2) : ''}` : ''}</div>
-    ${s.con ? `<div style="display:flex;gap:10px;align-items:center">
-      <div class="sl"><button onclick="ctSL(-1)">−</button><input id="ct-sl" value="1" inputmode="numeric"><button onclick="ctSL(1)">+</button></div>
-      <button class="nut-chinh" style="flex:1" onclick="themGio('${esc(s.id)}',Math.max(1,parseInt($('ct-sl').value)||1));toast('Đã thêm vào giỏ');location.hash='#/gio'">Thêm vào giỏ</button>
-    </div>` : `<a class="nut-chinh" style="display:flex;align-items:center;justify-content:center" href="https://zalo.me/0707519198" target="_blank" rel="noopener">Hỏi shop khi nào có hàng</a>`}
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-      <a class="nut-phu" href="https://zalo.me/0707519198" target="_blank" rel="noopener">💬 Tư vấn Zalo</a>
-      ${s.lz ? `<a class="nut-phu" href="${esc(s.lz)}" target="_blank" rel="noopener">Mua trên Lazada</a>` : ''}
-      <a class="nut-phu" href="https://shopee.vn/cua_aqua" target="_blank" rel="noopener">Shop trên Shopee</a>
-    </div>
-  </div>`);
+    <section class="khoi"><h2>Chi tiết sản phẩm</h2>
+      <div class="thong-so">
+        ${x.th ? `<span>Thương hiệu</span><b>${esc(x.th)}</b>` : ''}
+        ${x.n1 ? `<span>Danh mục</span><div>${esc(x.n1)}${x.n2 ? ' › ' + esc(x.n2) : ''}</div>` : ''}
+        ${x.bt.length > 1 ? `<span>Phân loại</span><div>${x.bt.map(b => esc(b.tt || b.ten)).join(', ')}</div>` : ''}
+        <span>Gửi từ</span><div>TP. Hồ Chí Minh</div>
+      </div>
+      <h2 style="border-top:1px solid var(--vien);padding-top:14px">Mô tả sản phẩm</h2>
+      <div id="mo-ta"><div class="trangthai" style="padding:16px 0">Đang tải mô tả...</div></div>
+    </section>
+    ${tuongTu.length ? `<section class="khoi"><h2>Sản phẩm tương tự</h2><div class="luoi-ngang">${tuongTu.map(theSP).join('')}</div></section>` : ''}
+  </div>`;
+  veAnh(); vePhanLoai(); veMoTa();
+}
+function bienTheChon() { return CT?.x.bt.find(b => b.id === CT.chon) || null; }
+function veAnh() {
+  if (!CT || !$('anh-chinh')) return;
+  const ds = CT.anh, b = bienTheChon(), ab = b && anhBienThe(b);
+  if (ab && CT.i === -1) CT.i = Math.max(0, ds.findIndex(a => a.u === ab.u));
+  const i = Math.min(Math.max(CT.i, 0), Math.max(ds.length - 1, 0)); CT.i = i;
+  const a = ds[i];
+  $('anh-chinh').innerHTML = (a ? `<img src="${esc(a.u)}" alt="${esc(CT.x.ten)}" onerror="this.style.opacity=0">` : '<div class="trong">🌿</div>')
+    + (ds.length > 1 ? `<button class="mui trai" onclick="ctAnh(${i - 1})" aria-label="Ảnh trước">‹</button><button class="mui phai" onclick="ctAnh(${i + 1})" aria-label="Ảnh sau">›</button>` : '');
+  $('anh-nho').innerHTML = ds.length > 1 ? ds.map((x, k) => `<button class="${k === i ? 'on' : ''}" onclick="ctAnh(${k})" aria-label="Ảnh ${k + 1}"><img loading="lazy" src="${esc(x.t)}" alt=""></button>`).join('') : '';
+  $('anh-nho').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+function ctAnh(k) { const n = CT.anh.length; if (!n) return; CT.i = (k + n) % n; veAnh(); }
+function vePhanLoai() {
+  if (!CT || !$('ct-pl')) return;
+  const x = CT.x, b = bienTheChon();
+  $('ct-gia').textContent = b ? fmt(b.gia) : khoangGia(x);
+  $('ct-ton').innerHTML = b ? `<span class="the-nho${b.con ? '' : ' het'}">${b.con ? '● Còn hàng' : 'Tạm hết hàng'}</span>` : (x.con ? '' : '<span class="the-nho het">Tạm hết hàng</span>');
+  $('ct-ma').innerHTML = b ? `Mã: <b>${esc(b.ma)}</b>` : '';
+  $('ct-pl').innerHTML = x.bt.length > 1 ? `<div class="pl"><div class="nhan">Phân loại</div><div class="pl-ds">${x.bt.map(v => {
+    const a = anhBienThe(v);
+    return `<button class="${v.id === CT.chon ? 'on' : ''}${v.con ? '' : ' het'}" onclick="ctChon('${esc(v.id)}')" title="${esc(v.ten)}${v.con ? '' : ' (tạm hết)'}">${a ? `<img src="${esc(a.t)}" alt="" loading="lazy">` : ''}<span>${esc(v.tt || v.ten)}${v.con ? '' : ' · hết'}</span></button>`;
+  }).join('')}</div></div>` : '';
+  const het = b ? !b.con : !x.con;
+  $('ct-them').disabled = het; $('ct-mua').disabled = het;
+  $('ct-mua').textContent = het ? 'Tạm hết hàng' : 'Mua ngay';
+  $('ct-goiy').innerHTML = het ? `Phân loại này tạm hết — <a href="https://zalo.me/0707519198" target="_blank" rel="noopener" style="color:var(--nuoc);font-weight:700">nhắn Zalo</a> để shop báo khi có hàng.` : '';
+}
+function ctChon(id) {
+  CT.chon = CT.chon === id && CT.x.bt.length > 1 ? '' : id;
+  CT.i = -1;
+  history.replaceState(null, '', `#/sp/${encodeURIComponent(CT.x.g)}${CT.chon ? '/' + encodeURIComponent(CT.chon) : ''}`);
+  vePhanLoai(); veAnh();
+}
+function veMoTa() {
+  const el = $('mo-ta'); if (!el || !CT) return;
+  if (!CT.mt) return;
+  const t = CT.mt.moTa.trim();
+  if (!t) { el.innerHTML = `<div class="mo-ta-chu" style="color:var(--chu2)">Shop đang cập nhật mô tả cho sản phẩm này. Nhắn <a href="https://zalo.me/0707519198" target="_blank" rel="noopener" style="color:var(--nuoc);font-weight:700">Zalo 0707 519 198</a> để được tư vấn chi tiết.</div>`; return; }
+  const dai = t.length > 900;
+  el.innerHTML = `<div class="mo-ta-chu${dai ? ' gon' : ''}" id="mt-chu">${esc(t)}</div>${dai ? '<div class="xem-them-mt"><button class="nut-phu" onclick="$(\'mt-chu\').classList.remove(\'gon\');this.parentNode.remove()">Xem thêm ▾</button></div>' : ''}`;
+}
+function ctMua(ngay) {
+  const x = CT?.x; if (!x) return;
+  const b = bienTheChon();
+  if (!b) { $('ct-goiy').textContent = 'Vui lòng chọn phân loại'; $('ct-pl').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (!b.con) return;
+  themGio(b.id, Math.max(1, Math.min(99, parseInt($('ct-sl').value) || 1)));
+  if (ngay) moGio(); else toast('Đã thêm vào giỏ: ' + (x.bt.length > 1 ? `${x.ten} (${b.tt || b.ten})` : x.ten));
 }
 function ctSL(d) { const o = $('ct-sl'); o.value = Math.max(1, Math.min(99, (parseInt(o.value) || 1) + d)); }
 
@@ -464,10 +648,16 @@ function dinhTuyen() {
   let m;
   if ((m = h.match(/^#\/don\/(WEB\d+)\/(\d{9,11})$/i))) { dongHopNgam(); window.scrollTo(0, 0); document.title = 'Đơn hàng – CUA Aquarium'; veDon(m[1].toUpperCase(), m[2]); return; }
   if (h === '#/tra-don') { dongHopNgam(); window.scrollTo(0, 0); veTraDon(); return; }
-  if (!$('luoi')) veTrangChu(); else veDanhSach();
+  if ((m = h.match(/^#\/sp\/([^/]+)(?:\/([^/]+))?$/))) {
+    dongHopNgam();
+    if ($('luoi')) viTriDS = window.scrollY;
+    veTrangSP(decodeURIComponent(m[1]), m[2] ? decodeURIComponent(m[2]) : '');
+    return;
+  }
+  if (h === '#/gio') { if (!$('luoi') && !$('trang-sp')) veTrangChu(); veGio(); return; }
   document.title = 'CUA Aquarium – Thuỷ sinh, đèn, lọc, phụ kiện bể cá';
-  if ((m = h.match(/^#\/sp\/(.+)$/))) { veChiTiet(decodeURIComponent(m[1])); return; }
-  if (h === '#/gio') { veGio(); return; }
+  if (!$('luoi')) { CT = null; veTrangChu(); if (viTriDS) requestAnimationFrame(() => window.scrollTo(0, viTriDS)); }
+  else veDanhSach();
   dongHopNgam();
 }
 function dongHopNgam() { $('mo').classList.remove('hien'); document.body.style.overflow = ''; }
