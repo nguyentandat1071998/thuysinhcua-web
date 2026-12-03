@@ -9,7 +9,7 @@
 <meta property="og:description" content="Đèn, lọc, phân nền, vi sinh, phụ kiện bể cá. Giao toàn quốc.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0F5E4B">
-<link rel="icon" href="logo.png">
+<link rel="icon" href="/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -196,7 +196,7 @@ a.nut-them{display:flex;align-items:center;justify-content:center}
 <body>
 <header class="dau">
   <div class="khung">
-    <a class="logo" href="#/" onclick="veTrangChu()"><img src="logo.png" alt="CUA Aquarium" onerror="this.style.display='none'"><span>CUA Aquarium<small>Thuỷ sinh & phụ kiện bể cá</small></span></a>
+    <a class="logo" href="/"><img src="/logo.png" alt="CUA Aquarium" onerror="this.style.display='none'"><span>CUA Aquarium<small>Thuỷ sinh & phụ kiện bể cá</small></span></a>
     <div class="tim">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="o-tim" type="search" placeholder="Tìm đèn, lọc, phân nền, vi sinh..." autocomplete="off">
@@ -373,7 +373,7 @@ function veDanhSach() {
   $('xemthem').innerHTML = ds.length > soHien ? `<button onclick="soHien+=MOI_TRANG;veDanhSach()">Xem thêm ${Math.min(MOI_TRANG, ds.length - soHien)} sản phẩm</button>` : '';
 }
 function theSP(s) {
-  const lk = `#/sp/${encodeURIComponent(s.g)}`, nhieu = s.bt.length > 1;
+  const lk = `/sp/${encodeURIComponent(s.g)}`, nhieu = s.bt.length > 1;
   return `<article class="sp">
     <a class="anh" href="${lk}">${s.bia || s.anh ? `<img loading="lazy" src="${s.bia ? anhTu(s.bia, 1) : anh(s.anh, 400)}" alt="${esc(s.ten)}" onerror="this.remove()">` : ''}<div class="trong" ${s.bia || s.anh ? 'style="z-index:-1"' : ''}>🌿</div>${s.con ? '' : '<span class="nhan-het">Tạm hết</span>'}</a>
     <div class="than">
@@ -392,7 +392,7 @@ $('o-tim').addEventListener('input', (e) => {
   clearTimeout(henTim);
   henTim = setTimeout(() => {
     loc.q = e.target.value; soHien = MOI_TRANG;
-    if (!$('luoi')) { location.hash = '#/'; return; }
+    if (!$('luoi')) { diToi('/'); return; }
     veDanhSach();
     if (loc.q) document.getElementById('sanpham')?.scrollIntoView({ behavior: 'smooth' });
   }, 250);
@@ -408,10 +408,10 @@ function themGio(id, sl = 1, bao) {
 }
 function moHop(html) { $('hop').innerHTML = html; $('mo').classList.add('hien'); document.body.style.overflow = 'hidden'; }
 let truocGio = '';
-function dongHop() { $('mo').classList.remove('hien'); document.body.style.overflow = ''; if (location.hash === '#/gio') history.replaceState(null, '', truocGio || '#/'); }
+function dongHop() { $('mo').classList.remove('hien'); document.body.style.overflow = ''; if (location.hash === '#/gio') history.replaceState(null, '', truocGio || '/'); }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('mo').classList.contains('hien')) dongHop(); });
 function tongGio() { return gio.reduce((a, x) => a + (DS.find(s => s.id === x.id)?.gia || 0) * x.sl, 0); }
-function moGio() { if (location.hash !== '#/gio') truocGio = location.hash || '#/'; location.hash = '#/gio'; }
+function moGio() { if (location.hash !== '#/gio') truocGio = location.pathname + location.search + (location.hash || ''); location.hash = '#/gio'; }
 function veGio() {
   const dong = gio.map(x => ({ ...x, s: DS.find(s => s.id === x.id) })).filter(x => x.s);
   moHop(`<div class="hop-dau"><b>Giỏ hàng</b><button class="dong" onclick="dongHop()" aria-label="Đóng">✕</button></div>
@@ -511,8 +511,8 @@ function veTrangSP(g, chon) {
   let x = GOM_MAP.get(g);
   if (!x && BT_MAP.has(g)) { x = BT_MAP.get(g); chon = chon || g; }
   if (!x) {
-    if (dangTai) { $('trang').innerHTML = '<div class="khung"><div class="trangthai">Đang tải sản phẩm...</div></div>'; return; }
-    toast('Sản phẩm không còn bán'); location.hash = '#/'; return;
+    if (dangTai) { if (!$('ssr-sp')) $('trang').innerHTML = '<div class="khung"><div class="trangthai">Đang tải sản phẩm...</div></div>'; return; }
+    toast('Sản phẩm không còn bán'); diToi('/', true); return;
   }
   const b0 = x.bt.find(b => b.id === chon) || (x.bt.length === 1 ? x.bt[0] : null);
   const cu = CT && CT.x.g === x.g && $('trang-sp');
@@ -523,7 +523,7 @@ function veTrangSP(g, chon) {
   if (!cu) window.scrollTo(0, 0);
   const tuongTu = GOM.filter(s => s.g !== x.g && s.con && ((x.n2 && s.n2 === x.n2) || (!x.n2 && x.n1 && s.n1 === x.n1))).slice(0, 12);
   $('trang').innerHTML = `<div class="khung trang-sp" id="trang-sp">
-    <div class="duong"><a href="#/">Trang chủ</a>${x.n1 ? ` › <a href="#/" onclick="loc.n1=${esc(JSON.stringify(x.n1))};loc.n2='';viTriDS=0">${esc(x.n1)}</a>` : ''}${x.n2 ? ` › <a href="#/" onclick="loc.n1=${esc(JSON.stringify(x.n1))};loc.n2=${esc(JSON.stringify(x.n2))};viTriDS=0">${esc(x.n2)}</a>` : ''}</div>
+    <div class="duong"><a href="/">Trang chủ</a>${x.n1 ? ` › <a href="/" onclick="loc.n1=${esc(JSON.stringify(x.n1))};loc.n2='';viTriDS=0">${esc(x.n1)}</a>` : ''}${x.n2 ? ` › <a href="/" onclick="loc.n1=${esc(JSON.stringify(x.n1))};loc.n2=${esc(JSON.stringify(x.n2))};viTriDS=0">${esc(x.n2)}</a>` : ''}</div>
     <div class="sp-ct">
       <div><div class="anh-chinh" id="anh-chinh"></div><div class="anh-nho" id="anh-nho"></div></div>
       <div class="sp-tt">
@@ -591,7 +591,7 @@ function vePhanLoai() {
 function ctChon(id) {
   CT.chon = CT.chon === id && CT.x.bt.length > 1 ? '' : id;
   CT.i = -1;
-  history.replaceState(null, '', `#/sp/${encodeURIComponent(CT.x.g)}${CT.chon ? '/' + encodeURIComponent(CT.chon) : ''}`);
+  history.replaceState(null, '', `/sp/${encodeURIComponent(CT.x.g)}${CT.chon ? '?pl=' + encodeURIComponent(CT.chon) : ''}`);
   vePhanLoai(); veAnh();
 }
 function veMoTa() {
@@ -637,7 +637,7 @@ async function veDon(ma, sdt) {
       ${d.items.map(x => `<div style="display:flex;gap:8px;font-size:14px;padding:6px 0;border-bottom:1px dashed var(--vien)"><span style="flex:1">${esc(x.ten)}</span><span>${x.sl} × ${fmt(x.gia)}</span></div>`).join('')}
       <div class="tong"><span>Tiền hàng</span><span>${fmt(d.tong)}</span></div>
       <div class="ghichu">${d.cachTra === 'ck' ? 'Chuyển khoản' : 'Thanh toán khi nhận hàng'} · Phí ship shop báo khi gọi xác nhận. Cần hỗ trợ: <a href="https://zalo.me/0707519198" style="color:var(--nuoc);font-weight:700">Zalo 0707 519 198</a></div>
-      <div style="margin-top:16px"><a class="nut-phu" href="#/" style="width:100%">Tiếp tục mua sắm</a></div>`;
+      <div style="margin-top:16px"><a class="nut-phu" href="/" style="width:100%">Tiếp tục mua sắm</a></div>`;
     if (d.cachTra === 'ck' && !du && d.trangThai !== 'huy' && location.hash.startsWith('#/don/')) henDon = setTimeout(() => veDon(ma, sdt), 12000);
   } catch(e) {
     $('don-khung').innerHTML = `<div class="trangthai">${esc(e.message)}<br><br><a class="nut-phu" href="#/tra-don">Tra cứu đơn khác</a></div>`;
@@ -658,8 +658,22 @@ function veTraDon() {
 }
 
 // ===== Định tuyến =====
+function diToi(duong, thay) { if (thay) history.replaceState(null, '', duong); else history.pushState(null, '', duong); dinhTuyen(); }
+// Bấm link nội bộ (/ hoặc /sp/...) thì đổi trang tại chỗ, không tải lại
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href^="/"]');
+  if (!a || a.target || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  const href = a.getAttribute('href'); if (!/^\/(sp\/[^/?#]+(\?[^#]*)?)?$/.test(href)) return;
+  e.preventDefault(); diToi(href);
+});
+window.addEventListener('popstate', () => dinhTuyen());
 function dinhTuyen() {
-  const h = location.hash || '#/';
+  // Trang sản phẩm dùng đường dẫn thật /sp/<tên> (Google đọc được); giỏ hàng / đơn hàng vẫn dùng #/
+  let h = location.hash && location.hash !== '#' && location.hash !== '#/' ? location.hash : '#/';
+  const mSp = h.match(/^#\/sp\/([^/]+)(?:\/([^/]+))?$/);
+  if (mSp) { history.replaceState(null, '', `/sp/${mSp[1]}${mSp[2] ? '?pl=' + mSp[2] : ''}`); h = '#/'; }
+  const mDuong = location.pathname.match(/^\/sp\/([^/]+)\/?$/);
+  if (h === '#/' && mDuong) { const pl = new URLSearchParams(location.search).get('pl'); h = `#/sp/${mDuong[1]}${pl ? '/' + encodeURIComponent(pl) : ''}`; }
   clearTimeout(henDon);
   let m;
   if ((m = h.match(/^#\/don\/(WEB\d+)\/(\d{9,11})$/i))) { dongHopNgam(); window.scrollTo(0, 0); document.title = 'Đơn hàng – CUA Aquarium'; veDon(m[1].toUpperCase(), m[2]); return; }
