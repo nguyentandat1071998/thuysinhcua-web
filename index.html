@@ -244,7 +244,7 @@ a.nut-them{display:flex;align-items:center;justify-content:center}
 const API = 'https://cua-video-upload.nguyentandat1071998.workers.dev/web';
 const SHOP = { ten: 'CUA Aquarium', sdt: '0707519198' };
 const MOI_TRANG = 40;
-let DS = [], GOM = [], GOM_MAP = new Map(), BT_MAP = new Map(), NHOM = [], loc = { n1: '', n2: '', q: '', sx: '', con: false }, soHien = MOI_TRANG, dangTai = true, loiTai = '';
+let DS = [], LINK = [], GOM = [], GOM_MAP = new Map(), BT_MAP = new Map(), NHOM = [], loc = { n1: '', n2: '', q: '', sx: '', con: false }, soHien = MOI_TRANG, dangTai = true, loiTai = '';
 let gio = docGio();
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString('vi-VN') + 'đ';
@@ -262,7 +262,7 @@ async function taiHang() {
     const r = await fetch(API + '/hang');
     const j = await r.json();
     if (!j.ok) throw new Error(j.loi || 'Lỗi');
-    DS = j.sp || [];
+    DS = j.sp || []; LINK = j.link || [];
     gomNhom();
     const dem = new Map(); GOM.forEach(s => s.n1 && dem.set(s.n1, (dem.get(s.n1) || 0) + 1));
     NHOM = [...dem].sort((a, b) => b[1] - a[1]).map(x => x[0]);
@@ -283,24 +283,39 @@ function chungDau(ds) {
   for (const t of ds) { let i = 0; while (i < p.length && i < t.length && p[i] === t[i]) i++; p = p.slice(0, i); }
   return p.replace(/[\s\-–(,|:]+$/, '').trim();
 }
+// Sản phẩm web = "link" như Shopee (tên bán hàng, mô tả, bộ ảnh, các phân loại do shop sắp).
+// Mã chưa nằm trong link nào thì tự gộp theo nhóm hàng cùng loại như trước.
+function taoSP(g, bt, ten, them = {}) {
+  const f = bt[0], gias = bt.map(b => b.gia), conDs = bt.filter(b => b.con);
+  const gMin = Math.min(...(conDs.length ? conDs : bt).map(b => b.gia)), gMax = Math.max(...(conDs.length ? conDs : bt).map(b => b.gia));
+  return { g, mk: them.mk || g, ten, bt, gMin, gMax, giaMin: Math.min(...gias), con: conDs.length > 0,
+    anh: (bt.find(b => b.con && b.anh) || bt.find(b => b.anh))?.anh || '', bia: them.bia || '',
+    n1: f.n1 || '', n2: f.n2 || '', th: bt.find(b => b.th)?.th || '', lz: bt.find(b => b.lz)?.lz || '',
+    tim: boDau(`${ten} ${bt.map(b => `${b.ten} ${b.ma} ${b.tt || ''}`).join(' ')} ${f.th || ''} ${f.n1 || ''} ${f.n2 || ''}`) };
+}
 function gomNhom() {
+  const theoId = new Map(DS.map(s => [s.id, s])), daCo = new Set(), dsSP = [], slugDung = new Set();
+  for (const l of LINK) {
+    const bt = (l.bt || []).map(b => { const s = theoId.get(b.id); return s ? { ...s, tt: b.tt || s.tt || '', anhLk: b.a || '' } : null; }).filter(Boolean);
+    if (!bt.length) continue;
+    let g = l.slug || l.id; if (slugDung.has(g)) g = l.id; slugDung.add(g);
+    bt.forEach(b => daCo.add(b.id));
+    dsSP.push(taoSP(g, bt, l.ten || bt[0].tc || bt[0].ten, { mk: l.id, bia: l.anh || '' }));
+  }
   const m = new Map();
-  for (const s of DS) { const g = s.g || s.id; if (!m.has(g)) m.set(g, []); m.get(g).push(s); }
-  GOM = [...m].map(([g, bt]) => {
+  for (const s of DS) { if (daCo.has(s.id)) continue; const g = s.g || s.id; if (!m.has(g)) m.set(g, []); m.get(g).push(s); }
+  for (const [g, bt] of m) {
     bt.sort((a, b) => ssTen(a.tt || a.ten, b.tt || b.ten));
     const f = bt[0];
     const ten = bt.length > 1 ? (bt.find(b => b.tc)?.tc || (chungDau(bt.map(b => b.ten)).length >= 6 ? chungDau(bt.map(b => b.ten)) : f.ten)) : f.ten;
-    const gias = bt.map(b => b.gia);
-    const conDs = bt.filter(b => b.con);
-    const gMin = Math.min(...(conDs.length ? conDs : bt).map(b => b.gia)), gMax = Math.max(...(conDs.length ? conDs : bt).map(b => b.gia));
-    return { g, ten, bt, gMin, gMax, giaMin: Math.min(...gias), con: conDs.length > 0,
-      anh: (bt.find(b => b.con && b.anh) || bt.find(b => b.anh))?.anh || '',
-      n1: f.n1 || '', n2: f.n2 || '', th: bt.find(b => b.th)?.th || '', lz: bt.find(b => b.lz)?.lz || '',
-      tim: boDau(`${ten} ${bt.map(b => `${b.ten} ${b.ma} ${b.tt || ''}`).join(' ')} ${f.th || ''} ${f.n1 || ''} ${f.n2 || ''}`) };
-  }).sort((a, b) => (b.con - a.con) || ssTen(a.ten, b.ten));
-  GOM_MAP = new Map(GOM.map(x => [x.g, x]));
-  BT_MAP = new Map(); GOM.forEach(x => x.bt.forEach(b => BT_MAP.set(b.id, x)));
+    dsSP.push(taoSP(g, bt, ten));
+  }
+  GOM = dsSP.sort((a, b) => (b.con - a.con) || ssTen(a.ten, b.ten));
+  GOM_MAP = new Map(); GOM.forEach(x => { GOM_MAP.set(x.g, x); if (x.mk !== x.g) GOM_MAP.set(x.mk, x); });
+  BT_MAP = new Map(); GOM.forEach(x => x.bt.forEach(b => { if (!BT_MAP.has(b.id)) BT_MAP.set(b.id, x); }));
 }
+// Ảnh: "drv:<id>" = ảnh Drive của shop, còn lại là mã ảnh Shopee
+const anhTu = (id, nho) => String(id || '').startsWith('drv:') ? anh(id.slice(4), nho ? 200 : 1000) : anhShp(id, nho);
 const khoangGia = (x) => x.gMin === x.gMax ? fmt(x.gMin) : `${fmt(x.gMin)} – ${fmt(x.gMax)}`;
 
 function veTrangChu() {
@@ -360,7 +375,7 @@ function veDanhSach() {
 function theSP(s) {
   const lk = `#/sp/${encodeURIComponent(s.g)}`, nhieu = s.bt.length > 1;
   return `<article class="sp">
-    <a class="anh" href="${lk}">${s.anh ? `<img loading="lazy" src="${anh(s.anh, 400)}" alt="${esc(s.ten)}" onerror="this.remove()">` : ''}<div class="trong" ${s.anh ? 'style="z-index:-1"' : ''}>🌿</div>${s.con ? '' : '<span class="nhan-het">Tạm hết</span>'}</a>
+    <a class="anh" href="${lk}">${s.bia || s.anh ? `<img loading="lazy" src="${s.bia ? anhTu(s.bia, 1) : anh(s.anh, 400)}" alt="${esc(s.ten)}" onerror="this.remove()">` : ''}<div class="trong" ${s.bia || s.anh ? 'style="z-index:-1"' : ''}>🌿</div>${s.con ? '' : '<span class="nhan-het">Tạm hết</span>'}</a>
     <div class="than">
       <a class="ten" href="${lk}" title="${esc(s.ten)}">${esc(s.ten)}</a>
       <div class="gia">${khoangGia(s)}</div>
@@ -480,6 +495,7 @@ async function layMoTa(g) {
   } catch(e) { return { moTa: '', anh: [], anhBt: {}, loi: true }; }
 }
 function anhBienThe(b) {
+  if (b.anhLk) return { u: anhTu(b.anhLk), t: anhTu(b.anhLk, 1) };
   if (b.anh) return { u: anh(b.anh, 1000), t: anh(b.anh, 160) };
   const s = CT?.mt?.anhBt?.[b.id];
   return s ? { u: anhShp(s), t: anhShp(s, 1) } : null;
@@ -487,7 +503,7 @@ function anhBienThe(b) {
 function dungBoAnh() {
   const x = CT.x, ds = [], co = new Set();
   const them = (a) => { if (a && !co.has(a.u)) { co.add(a.u); ds.push(a); } };
-  (CT.mt?.anh || []).forEach(id => them({ u: anhShp(id), t: anhShp(id, 1) }));
+  (CT.mt?.anh || []).forEach(id => them({ u: anhTu(id), t: anhTu(id, 1) }));
   x.bt.forEach(b => them(anhBienThe(b)));
   CT.anh = ds;
 }
@@ -500,9 +516,9 @@ function veTrangSP(g, chon) {
   }
   const b0 = x.bt.find(b => b.id === chon) || (x.bt.length === 1 ? x.bt[0] : null);
   const cu = CT && CT.x.g === x.g && $('trang-sp');
-  CT = { x, chon: b0?.id || '', anh: cu ? CT.anh : [], i: (b0 && chon && x.bt.length > 1) ? -1 : 0, mt: MOTA.get(x.g) || (cu ? CT.mt : null) };
+  CT = { x, chon: b0?.id || '', anh: cu ? CT.anh : [], i: (b0 && chon && x.bt.length > 1) ? -1 : 0, mt: MOTA.get(x.mk) || (cu ? CT.mt : null) };
   document.title = `${x.ten} – CUA Aquarium`;
-  if (!CT.mt) layMoTa(x.g).then(d => { if (CT?.x.g === x.g) { CT.mt = d; dungBoAnh(); veAnh(); veMoTa(); vePhanLoai(); } });
+  if (!CT.mt) layMoTa(x.mk).then(d => { if (CT?.x.g === x.g) { CT.mt = d; dungBoAnh(); veAnh(); veMoTa(); vePhanLoai(); } });
   dungBoAnh();
   if (!cu) window.scrollTo(0, 0);
   const tuongTu = GOM.filter(s => s.g !== x.g && s.con && ((x.n2 && s.n2 === x.n2) || (!x.n2 && x.n1 && s.n1 === x.n1))).slice(0, 12);
