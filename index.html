@@ -177,6 +177,19 @@ a.nut-them{display:flex;align-items:center;justify-content:center}
 .mo-ta-chu.gon{max-height:420px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 75%,transparent)}
 .xem-them-mt{display:flex;justify-content:center;margin-top:10px}
 .luoi-ngang{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,200px);gap:12px;overflow-x:auto;padding-bottom:6px}
+/* Trang Tất cả sản phẩm (máy chủ dựng sẵn cho Google) + danh sách liên kết */
+.ds-tat-ca{padding-top:18px;padding-bottom:30px}
+.ds-tat-ca h1{font-size:clamp(20px,2.6vw,26px);margin:6px 0 6px}
+.ds-tat-ca>p{color:var(--chu2);margin:0 0 12px}
+.ds-muc{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.ds-muc a{background:#fff;border:1px solid var(--vien);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;color:var(--xanh)}
+.ds-tat-ca h3{font-size:14.5px;margin:14px 0 6px;color:var(--chu2)}
+.ds-lk{list-style:none;margin:0;padding:0;columns:3 260px;column-gap:24px}
+.ds-lk li{break-inside:avoid;padding:5px 0;border-bottom:1px dashed var(--vien);font-size:14px;line-height:1.4}
+.ds-lk a{color:var(--chu);font-weight:500}
+.ds-lk a:hover{color:var(--xanh);text-decoration:underline}
+.ds-lk span{color:var(--do);font-weight:700;font-size:13px;white-space:nowrap}
+.khoi[id^="nhom-"]{scroll-margin-top:80px}
 /* Chân trang */
 .chan{background:#0B3B30;color:#D5E8E1;margin-top:10px}
 .chan .khung{padding:28px 16px;display:grid;grid-template-columns:1.25fr .9fr .9fr 1.35fr;gap:22px}
@@ -231,6 +244,7 @@ a.nut-them{display:flex;align-items:center;justify-content:center}
       <h3>Mua hàng</h3>
       <p>Giao toàn quốc. Shop gọi xác nhận đơn và báo phí ship.</p>
       <p>Thanh toán khi nhận hàng hoặc chuyển khoản QR.</p>
+      <p><a href="/san-pham">Tất cả sản phẩm</a></p>
       <p><a href="#/tra-don">Tra cứu đơn hàng</a></p>
     </div>
     <div>
@@ -702,7 +716,12 @@ function dinhTuyen() {
     veTrangSP(decodeURIComponent(m[1]), m[2] ? decodeURIComponent(m[2]) : '');
     return;
   }
-  if (h === '#/gio') { if (!$('luoi') && !$('trang-sp')) veTrangChu(); veGio(); return; }
+  if (h === '#/gio') { if (!$('luoi') && !$('trang-sp') && !$('ssr-ds')) veTrangChu(); veGio(); return; }
+  if (/^\/san-pham\/?$/.test(location.pathname)) {
+    // Trang "Tất cả sản phẩm" do máy chủ dựng sẵn (cho Google đọc) — giữ nguyên; quay lại từ trang khác thì tải lại
+    if (!$('ssr-ds')) { location.replace('/san-pham' + (location.hash.startsWith('#nhom-') ? location.hash : '')); return; }
+    document.title = 'Tất cả sản phẩm – CUA Aquarium'; dongHopNgam(); return;
+  }
   document.title = 'CUA Aquarium – Thuỷ sinh, đèn, lọc, phụ kiện bể cá';
   if (!$('luoi')) { CT = null; veTrangChu(); if (viTriDS) requestAnimationFrame(() => window.scrollTo(0, viTriDS)); }
   else veDanhSach();
