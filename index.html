@@ -318,6 +318,7 @@ function chungDau(ds) {
 // Sản phẩm web = "link" như Shopee (tên bán hàng, mô tả, bộ ảnh, các phân loại do shop sắp).
 // Mã chưa nằm trong link nào thì tự gộp theo nhóm hàng cùng loại như trước.
 function taoSP(g, bt, ten, them = {}) {
+  bt = [...bt].sort((a, b) => b.con - a.con);   // phân loại hết hàng xếp cuối
   const f = bt[0], gias = bt.map(b => b.gia), conDs = bt.filter(b => b.con);
   const gMin = Math.min(...(conDs.length ? conDs : bt).map(b => b.gia)), gMax = Math.max(...(conDs.length ? conDs : bt).map(b => b.gia));
   return { g, mk: them.mk || g, ten, bt, gMin, gMax, giaMin: Math.min(...gias), con: conDs.length > 0,
@@ -386,7 +387,7 @@ function locDS() {
     && (!q || q.split(/\s+/).every(t => s.tim.includes(t))));
   if (loc.sx === 'tang') ds = [...ds].sort((a, b) => (b.con - a.con) || a.gMin - b.gMin);
   else if (loc.sx === 'giam') ds = [...ds].sort((a, b) => (b.con - a.con) || b.gMax - a.gMax);
-  else if (loc.sx === 'ten') ds = [...ds].sort((a, b) => ssTen(a.ten, b.ten));
+  else if (loc.sx === 'ten') ds = [...ds].sort((a, b) => (b.con - a.con) || ssTen(a.ten, b.ten));
   return ds;
 }
 function veDanhSach() {
