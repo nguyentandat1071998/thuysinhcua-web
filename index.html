@@ -252,7 +252,7 @@ a.nut-them{display:flex;align-items:center;justify-content:center}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"PetStore","name":"CUA Aquarium","url":"https://thuysinhcua.com","logo":"https://thuysinhcua.com/logo.png","image":"https://thuysinhcua.com/logo.png","telephone":"+84707519198","address":{"@type":"PostalAddress","streetAddress":"451A-451B Vườn Lài","addressLocality":"Phường Phú Thọ Hòa","addressRegion":"TP. Hồ Chí Minh","addressCountry":"VN"},"geo":{"@type":"GeoCoordinates","latitude":10.7882148,"longitude":106.6233454},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"09:00","closes":"21:00"}],"hasMap":"https://maps.google.com/?cid=9804802554499382700","sameAs":["https://www.facebook.com/cuaaquarium","https://www.tiktok.com/@cuaaquarium","https://shopee.vn/cua_aqua"]}</script>
 </head>
 <body>
-<div class="thongbao" id="thongbao">🐟 <b>Cá, tép, ốc, cây</b> chỉ giao hỏa tốc hoặc gửi nhà xe<br>trong bán kính 500km · <a href="#/chinh-sach/giao-hang">Chi tiết</a></div>
+<div class="thongbao" id="thongbao">🐟 <b>Cá, tép, ốc, cây, hồ kính, chân hồ</b> chỉ giao hỏa tốc hoặc gửi nhà xe<br>trong bán kính 500km · <a href="#/chinh-sach/giao-hang">Chi tiết</a></div>
 <header class="dau">
   <div class="khung">
     <a class="logo" href="/"><img src="/logo.png" alt="CUA Aquarium" onerror="this.style.display='none'"><span>CUA Aquarium<small>Thuỷ sinh & phụ kiện bể cá</small></span></a>
@@ -489,7 +489,7 @@ function veGio() {
       <div class="sl" style="height:38px"><button onclick="doiSL('${esc(x.id)}',${x.sl - 1})">−</button><input value="${x.sl}" inputmode="numeric" onchange="doiSL('${esc(x.id)}',parseInt(this.value)||0)"><button onclick="doiSL('${esc(x.id)}',${x.sl + 1})">+</button></div>
     </div>`).join('') + `
     <div class="tong"><span>Tạm tính</span><span>${fmt(tongGio())}</span></div>
-    <div class="ghichu">Chưa gồm phí ship — chọn địa chỉ ở bước sau để xem cách giao. ${gioCoSong().length ? 'Cá, tép, ốc, cây đi tỉnh gửi nhà xe, đóng thùng xốp.' : ''}</div>
+    <div class="ghichu">Chưa gồm phí ship — chọn địa chỉ ở bước sau để xem cách giao. ${gioGiaoRieng().length ? 'Cá, tép, ốc, cây, hồ kính đi tỉnh gửi nhà xe.' : ''}</div>
     <div style="margin-top:14px"><button class="nut-chinh" onclick="veDatHang()">Đặt hàng</button></div>`
     : `<div class="trangthai">Giỏ hàng đang trống.<br><br><button class="nut-phu" onclick="dongHop()">Tiếp tục mua sắm</button></div>`}
   </div>`);
@@ -508,6 +508,7 @@ let DVHC = null, dvhcHua = null;
 function taiDVHC() { if (DVHC) return Promise.resolve(DVHC); if (!dvhcHua) dvhcHua = fetch('/dvhc.json').then(r => r.json()).then(d => (DVHC = d)).catch(e => { dvhcHua = null; throw e; }); return dvhcHua; }
 function timXa(maXa) { for (const p of DVHC || []) { const x = p.x.find(v => v[0] === maXa); if (x) return { p, x }; } return null; }
 const gioCoSong = () => gio.filter(x => LA_HANG_SONG(DS.find(s => s.id === x.id)));
+const gioGiaoRieng = () => gio.filter(x => GIAO_RIENG(DS.find(s => s.id === x.id)));
 const tienSong = () => gioCoSong().reduce((a, x) => a + (DS.find(s => s.id === x.id)?.gia || 0) * x.sl, 0);
 function dongHoTro() { return ''; }   // hỗ trợ phí ship sẽ làm bằng mã giảm giá
 let giaoHienTai = null;   // { v, cachGiao } của địa chỉ đang chọn
@@ -517,10 +518,10 @@ function veGiao() {
   const nut = $('f-nut');
   giaoHienTai = null; if (nut) nut.disabled = false;
   if (!k) { o.innerHTML = ''; return; }
-  const v = k.x[2], song = gioCoSong(), tien = tongGio(), ts = tienSong();
+  const v = k.x[2], song = gioGiaoRieng(), coSong = gioCoSong().length > 0, tien = tongGio(), ts = tienSong();
   if (song.length && v === 0) {
-    o.innerHTML = `<div class="giao loi"><b class="t">Khu vực này shop chưa gửi được cá, tép, ốc, cây</b>Hàng sống chỉ giao trong bán kính khoảng 500km từ TP.HCM (không gửi ra đảo). Bạn vẫn đặt được phụ kiện.
-      <div style="margin-top:8px"><button type="button" class="nut-phu" onclick="boHangSong()">Bỏ ${song.length} món hàng sống khỏi giỏ</button></div></div>`;
+    o.innerHTML = `<div class="giao loi"><b class="t">Khu vực này shop chưa gửi được cá, tép, ốc, cây, hồ kính</b>Hàng sống, hồ kính, chân hồ chỉ giao trong bán kính khoảng 500km từ TP.HCM (không gửi ra đảo). Bạn vẫn đặt được phụ kiện.
+      <div style="margin-top:8px"><button type="button" class="nut-phu" onclick="boHangSong()">Bỏ ${song.length} món này khỏi giỏ</button></div></div>`;
     if (nut) nut.disabled = true; return;
   }
   if (song.length && v === 2) {
@@ -528,7 +529,8 @@ function veGiao() {
     const mien = ts >= PHI.xeMienBen ? `<div class="mien">✓ Đơn của bạn được miễn thùng xốp và ship ra bến — chỉ còn phí nhà xe</div>`
       : ts >= PHI.xeMienThung ? `<div class="mien">✓ Đơn của bạn được miễn 30.000đ thùng xốp</div><div class="them">Thêm ${fmt(PHI.xeMienBen - ts)} cá, tép, ốc, cây để được miễn cả ship ra bến</div>`
       : `<div class="them">Thêm ${fmt(PHI.xeMienThung - ts)} cá, tép, ốc, cây để được miễn thùng xốp</div>`;
-    o.innerHTML = `<div class="giao xe"><b class="t">🚌 Gửi nhà xe, đóng thùng xốp giữ nhiệt</b>Phí ship = <b>ship ra bến + phí nhà xe + 30.000đ thùng xốp</b>. Shop sẽ gọi để chọn nhà xe gần bạn nhất và báo phí <b>trước khi bạn thanh toán</b>.${mien}</div>`;
+    o.innerHTML = coSong ? `<div class="giao xe"><b class="t">🚌 Gửi nhà xe, đóng thùng xốp giữ nhiệt</b>Phí ship = <b>ship ra bến + phí nhà xe + 30.000đ thùng xốp</b>. Shop sẽ gọi để chọn nhà xe gần bạn nhất và báo phí <b>trước khi bạn thanh toán</b>.${mien}</div>`
+      : `<div class="giao xe"><b class="t">🚌 Gửi nhà xe</b>Phí ship = <b>ship ra bến + phí nhà xe</b>. Shop sẽ gọi để chọn nhà xe gần bạn nhất và báo phí <b>trước khi bạn thanh toán</b>.</div>`;
     return;
   }
   if (v === 1) {
@@ -550,10 +552,10 @@ function veGiao() {
 }
 function chonCachGiao(v) { window.__chonGiao = v; if (giaoHienTai) giaoHienTai.cachGiao = v; }
 function boHangSong() {
-  const bo = new Set(gioCoSong().map(x => x.id));
+  const bo = new Set(gioGiaoRieng().map(x => x.id));
   gio = gio.filter(x => !bo.has(x.id)); luuGio();
   if (!gio.length) { toast('Giỏ hàng đã trống'); veGio(); return; }
-  toast('Đã bỏ hàng sống khỏi giỏ');
+  toast('Đã bỏ khỏi giỏ');
   const t = $('f-tong'); if (t) t.textContent = fmt(tongGio());
   veGiao();
 }
@@ -606,7 +608,7 @@ async function guiDon(e) {
   if (!k) { loi.textContent = 'Chọn tỉnh / thành và phường / xã'; return; }
   if (dc.length < 3) { loi.textContent = 'Nhập số nhà, tên đường'; return; }
   if (!$('f-video').checked) { loi.textContent = 'Vui lòng đồng ý quay video khi nhận hàng'; return; }
-  if (gioCoSong().length && k.x[2] === 0) { loi.textContent = 'Khu vực này chưa gửi được hàng sống — bỏ hàng sống khỏi giỏ để đặt phụ kiện'; return; }
+  if (gioGiaoRieng().length && k.x[2] === 0) { loi.textContent = 'Khu vực này chưa gửi được cá, tép, ốc, cây, hồ kính — bỏ các món này khỏi giỏ để đặt phụ kiện'; return; }
   const diaChi = `${dc}, ${k.x[1]}, ${k.p.t}`;
   const nut = $('f-nut'); nut.disabled = true; nut.textContent = 'Đang gửi đơn...';
   try {
@@ -680,7 +682,7 @@ function veTrangSP(g, chon) {
         </div>
         <div class="goi-y" id="ct-goiy"></div>
         <div class="ct-bh" id="ct-bh" style="display:none"></div>
-        <div class="cam-ket"><div>${LA_HANG_SONG(x.bt[0]) ? '🚀 Hỏa tốc nội thành HCM · nhà xe đi tỉnh ≤500km' : '🚚 Giao hàng toàn quốc'}</div><div>📱 Chuyển khoản QR</div><div>🏪 Cửa hàng tại TP.HCM</div><div>💬 Tư vấn miễn phí</div></div>
+        <div class="cam-ket"><div>${GIAO_RIENG(x.bt[0]) ? '🚀 Hỏa tốc nội thành HCM · nhà xe đi tỉnh ≤500km' : '🚚 Giao hàng toàn quốc'}</div><div>📱 Chuyển khoản QR</div><div>🏪 Cửa hàng tại TP.HCM</div><div>💬 Tư vấn miễn phí</div></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
           <a class="nut-phu" href="https://zalo.me/0707519198" target="_blank" rel="noopener">💬 Hỏi shop qua Zalo</a>
           ${x.lz ? `<a class="nut-phu" href="${esc(x.lz)}" target="_blank" rel="noopener">Mua trên Lazada</a>` : ''}
@@ -820,6 +822,9 @@ function vePhapLy() {
 }
 // Đổi trả / bảo hành của từng mã (ghi ở Hàng hóa trong app); hàng sống mặc định bao chết — hoàn tiền
 const LA_HANG_SONG = (s) => !!s && ((s.n1 === 'Cá, Tép, Ốc & Chăm sóc' && ['Cá cảnh', 'Tép, Tôm cảnh', 'Ốc'].includes(s.n2)) || (s.n1 === 'Cây thủy sinh & Chăm sóc' && s.n2 === 'Cây thủy sinh'));
+// Hồ kính, chân hồ: cồng kềnh, dễ vỡ — giao như hàng sống (hỏa tốc / nhà xe trong 500km), nhưng không cần thùng xốp
+const LA_HO = (s) => !!s && s.n1 === 'Hồ kính & Chân Hồ';
+const GIAO_RIENG = (s) => LA_HANG_SONG(s) || LA_HO(s);
 function baoHanhCua(s) { if (!s) return ''; if (s.bh) return s.bh; return LA_HANG_SONG(s) ? 'Hàng sống: bao chết, hư khi nhận — hoàn tiền' : ''; }
 
 // ===== Trang chính sách =====
@@ -828,12 +833,13 @@ const CS = {
     <h2>Phạm vi giao hàng</h2>
     <ul>
       <li><b>Phụ kiện</b> (đèn, lọc, phân nền, vi sinh…): giao toàn quốc.</li>
-      <li><b>Cá, tép, ốc, cây thủy sinh</b>: chỉ giao hỏa tốc hoặc gửi nhà xe, trong bán kính khoảng <b>500km</b> từ TP.HCM và không gửi ra các đặc khu đảo.</li>
+      <li><b>Cá, tép, ốc, cây thủy sinh, hồ kính, chân hồ</b>: chỉ giao hỏa tốc hoặc gửi nhà xe, trong bán kính khoảng <b>500km</b> từ TP.HCM và không gửi ra các đặc khu đảo.</li>
     </ul>
     <h2>Cách giao và phí vận chuyển</h2>
     <ul>
-      <li><b>Nội thành TP.HCM (địa giới cũ)</b>: hàng sống giao hỏa tốc trong ngày, phí theo khoảng cách.</li>
+      <li><b>Nội thành TP.HCM (địa giới cũ)</b>: hàng sống, hồ kính, chân hồ giao hỏa tốc trong ngày, phí theo khoảng cách.</li>
       <li><b>Đi tỉnh, có hàng sống</b>: hàng được đóng <b>thùng xốp giữ nhiệt</b> và gửi nhà xe. <b>Tổng phí vận chuyển = phí vận chuyển ra bến xe + phí nhà xe + 30.000đ thùng xốp</b>. Shop gọi để chọn nhà xe gần bạn nhất và báo phí.</li>
+      <li><b>Đi tỉnh, hồ kính, chân hồ</b>: gửi nhà xe. <b>Tổng phí vận chuyển = phí vận chuyển ra bến xe + phí nhà xe</b>.</li>
       <li><b>Phụ kiện</b>: phí theo bảng giá của đơn vị vận chuyển.</li>
     </ul>
     <h2>Ưu đãi gửi nhà xe</h2>
