@@ -574,7 +574,7 @@ function veGiao() {
 }
 function veShip() {
   const o = $('f-giao'); if (!o || !shipDs) return;
-  const dong = (x) => `<label class="chon-ship${x.id === shipChon ? ' on' : ''}"><input type="radio" name="f-ship" value="${esc(x.id)}"${x.id === shipChon ? ' checked' : ''} onchange="chonShip(this.value)"><span class="ten"><b>${esc(x.hang)}</b> · ${esc(x.ten)}${x.mota && x.mota !== x.ten ? `<small>${esc(x.mota)}</small>` : ''}</span><span class="gia">${x.phi ? fmt(x.phi) : 'Miễn phí'}${x.goc > x.phi ? `<s>${fmt(x.goc)}</s>` : ''}</span></label>`;
+  const dong = (x) => `<label class="chon-ship${x.id === shipChon ? ' on' : ''}"><input type="radio" name="f-ship" value="${esc(x.id)}"${x.id === shipChon ? ' checked' : ''} onchange="chonShip(this.value)"><span class="ten"><b>${esc(x.hang)}</b> · ${esc(x.ten)}${x.mota && x.mota !== x.ten && !/đối soát|COD/i.test(x.mota) ? `<small>${esc(x.mota)}</small>` : ''}</span><span class="gia">${x.phi ? fmt(x.phi) : 'Miễn phí'}${x.goc > x.phi ? `<s>${fmt(x.goc)}</s>` : ''}</span></label>`;
   const nhom = (loai, tieuDe) => {
     const l = shipDs.filter(x => x.loai === loai); if (!l.length) return '';
     const hien = shipXemHet ? l : l.filter((x, i) => i < SHIP_HIEN || x.id === shipChon);
