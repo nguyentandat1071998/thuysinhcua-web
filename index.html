@@ -128,8 +128,7 @@ img{max-width:100%;display:block}
 .thongbao{background:#0F5E4B;color:#fff;font-size:13px;line-height:1.45;padding:7px 16px;text-align:center}
 .thongbao b{color:#FDE68A}
 .thongbao a{color:#fff;text-decoration:underline;font-weight:600;white-space:nowrap}
-.tb-ngan{display:none}
-@media(max-width:700px){.tb-dai{display:none}.tb-ngan{display:inline}.thongbao{font-size:12.5px;padding:6px 12px}}
+@media(max-width:700px){.thongbao{font-size:12.5px;padding:6px 12px}}
 .truong select{width:100%;border:1px solid var(--vien);border-radius:12px;padding:11px 12px;font:inherit;outline:none;background:#fff;color:var(--chu)}
 .truong select:focus{border-color:var(--xanh2)}
 .truong select:disabled{background:var(--nen);color:var(--chu2)}
@@ -253,7 +252,7 @@ a.nut-them{display:flex;align-items:center;justify-content:center}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"PetStore","name":"CUA Aquarium","url":"https://thuysinhcua.com","logo":"https://thuysinhcua.com/logo.png","image":"https://thuysinhcua.com/logo.png","telephone":"+84707519198","address":{"@type":"PostalAddress","streetAddress":"451A-451B Vườn Lài","addressLocality":"Phường Phú Thọ Hòa","addressRegion":"TP. Hồ Chí Minh","addressCountry":"VN"},"geo":{"@type":"GeoCoordinates","latitude":10.7882148,"longitude":106.6233454},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"09:00","closes":"21:00"}],"hasMap":"https://maps.google.com/?cid=9804802554499382700","sameAs":["https://www.facebook.com/cuaaquarium","https://www.tiktok.com/@cuaaquarium","https://shopee.vn/cua_aqua"]}</script>
 </head>
 <body>
-<div class="thongbao" id="thongbao"><span class="tb-dai">🐟 <b>Cá, tép, ốc, cây:</b> nội thành TP.HCM giao hỏa tốc · Đi tỉnh (trong 500km) gửi nhà xe: phí = ship ra bến + phí nhà xe + 30k thùng xốp · Đơn cá, tép, ốc, cây từ 500k miễn thùng xốp, từ 1,5tr miễn cả ship ra bến</span><span class="tb-ngan">🐟 <b>Cá, tép, cây đi tỉnh:</b> gửi nhà xe, phí ship ra bến + nhà xe + 30k thùng xốp (miễn thùng từ 500k)</span> · <a href="#/chinh-sach/giao-hang">Chi tiết</a></div>
+<div class="thongbao" id="thongbao">🐟 <b>Cá, tép, cây</b> chỉ giao hỏa tốc hoặc gửi nhà xe trong bán kính 500km · <a href="#/chinh-sach/giao-hang">Chi tiết</a></div>
 <header class="dau">
   <div class="khung">
     <a class="logo" href="/"><img src="/logo.png" alt="CUA Aquarium" onerror="this.style.display='none'"><span>CUA Aquarium<small>Thuỷ sinh & phụ kiện bể cá</small></span></a>
@@ -504,19 +503,13 @@ function doiSL(id, sl) {
 let cachTra = 'ck';   // web chỉ nhận chuyển khoản
 // ===== Giao hàng: vùng theo phường/xã (dữ liệu /dvhc.json: [{m, t, x:[[mã xã, tên, vùng]]}]) =====
 // vùng 1 = TP.HCM cũ (hỏa tốc) · 2 = đi tỉnh trong 500km (hàng sống gửi nhà xe) · 0 = ngoài vùng hàng sống (trên 500km, đặc khu đảo)
-const PHI = { thung: 30000, xeMienThung: 500000, xeMienBen: 1500000, hoTro: [[1000000, 50000], [500000, 30000]] };
+const PHI = { thung: 30000, xeMienThung: 500000, xeMienBen: 1500000 };
 let DVHC = null, dvhcHua = null;
 function taiDVHC() { if (DVHC) return Promise.resolve(DVHC); if (!dvhcHua) dvhcHua = fetch('/dvhc.json').then(r => r.json()).then(d => (DVHC = d)).catch(e => { dvhcHua = null; throw e; }); return dvhcHua; }
 function timXa(maXa) { for (const p of DVHC || []) { const x = p.x.find(v => v[0] === maXa); if (x) return { p, x }; } return null; }
 const gioCoSong = () => gio.filter(x => LA_HANG_SONG(DS.find(s => s.id === x.id)));
 const tienSong = () => gioCoSong().reduce((a, x) => a + (DS.find(s => s.id === x.id)?.gia || 0) * x.sl, 0);
-const hoTroShip = (tien) => (PHI.hoTro.find(([nguong]) => tien >= nguong) || [0, 0])[1];
-function dongHoTro(tien) {
-  const h = hoTroShip(tien);
-  if (h >= 50000) return `<div class="mien">✓ Shop hỗ trợ ${fmt(h)} phí ship cho đơn này</div>`;
-  if (h) return `<div class="mien">✓ Shop hỗ trợ ${fmt(h)} phí ship</div><div class="them">Thêm ${fmt(1000000 - tien)} để được hỗ trợ 50.000đ</div>`;
-  return `<div class="them">Đơn từ 500.000đ shop hỗ trợ 30.000đ phí ship (thêm ${fmt(500000 - tien)})</div>`;
-}
+function dongHoTro() { return ''; }   // hỗ trợ phí ship sẽ làm bằng mã giảm giá
 let giaoHienTai = null;   // { v, cachGiao } của địa chỉ đang chọn
 function veGiao() {
   const o = $('f-giao'); if (!o) return;
@@ -541,19 +534,19 @@ function veGiao() {
   if (v === 1) {
     if (song.length) {
       giaoHienTai = { v, cachGiao: 'hoatoc' };
-      o.innerHTML = `<div class="giao ok"><b class="t">🚀 Giao hỏa tốc trong ngày (Ahamove)</b>Phí ship theo khoảng cách, shop báo trước khi bạn thanh toán.${dongHoTro(tien)}</div>`;
+      o.innerHTML = `<div class="giao ok"><b class="t">🚀 Giao hỏa tốc trong ngày</b>Phí ship theo khoảng cách, shop báo trước khi bạn thanh toán.${dongHoTro(tien)}</div>`;
     } else {
       const chon = (giaoHienTai?.cachGiao) || window.__chonGiao || 'ghn';
       giaoHienTai = { v, cachGiao: chon };
       o.innerHTML = `<div class="giao ok"><b class="t">🚚 Chọn cách giao</b>
-        <label class="chon"><input type="radio" name="f-cg" value="ghn" ${chon === 'ghn' ? 'checked' : ''} onchange="chonCachGiao(this.value)"><span><b>Giao tiết kiệm (GHN)</b> — 1–2 ngày</span></label>
-        <label class="chon"><input type="radio" name="f-cg" value="hoatoc" ${chon === 'hoatoc' ? 'checked' : ''} onchange="chonCachGiao(this.value)"><span><b>Giao hỏa tốc (Ahamove)</b> — trong ngày</span></label>
+        <label class="chon"><input type="radio" name="f-cg" value="ghn" ${chon === 'ghn' ? 'checked' : ''} onchange="chonCachGiao(this.value)"><span><b>Giao tiết kiệm</b> — 1–2 ngày</span></label>
+        <label class="chon"><input type="radio" name="f-cg" value="hoatoc" ${chon === 'hoatoc' ? 'checked' : ''} onchange="chonCachGiao(this.value)"><span><b>Giao hỏa tốc</b> — trong ngày</span></label>
         <div style="margin-top:6px">Phí ship shop báo trước khi bạn thanh toán.</div>${dongHoTro(tien)}</div>`;
     }
     return;
   }
   giaoHienTai = { v, cachGiao: 'ghn' };
-  o.innerHTML = `<div class="giao ok"><b class="t">📦 Giao qua GHN</b>Phí ship theo bảng giá GHN, shop báo trước khi bạn thanh toán.${dongHoTro(tien)}</div>`;
+  o.innerHTML = `<div class="giao ok"><b class="t">📦 Giao qua đơn vị vận chuyển</b>Phí ship theo bảng giá của đơn vị vận chuyển, shop báo trước khi bạn thanh toán.${dongHoTro(tien)}</div>`;
 }
 function chonCachGiao(v) { window.__chonGiao = v; if (giaoHienTai) giaoHienTai.cachGiao = v; }
 function boHangSong() {
@@ -766,7 +759,7 @@ function ctSL(d) { const o = $('ct-sl'); o.value = Math.max(1, Math.min(99, (par
 // ===== Đơn hàng: QR + trạng thái =====
 const TT = { moi: 'Đã nhận đơn — shop sẽ gọi xác nhận', xacnhan: 'Shop đã xác nhận, đang chuẩn bị giao', dagiao: 'Đã giao hàng', huy: 'Đơn đã hủy' };
 let henDon = null;
-const CACH_GIAO = { nhaxe: '🚌 Gửi nhà xe', hoatoc: '🚀 Giao hỏa tốc (Ahamove)', ghn: '📦 Giao qua GHN' };
+const CACH_GIAO = { nhaxe: '🚌 Gửi nhà xe', hoatoc: '🚀 Giao hỏa tốc', ghn: '📦 Giao tiêu chuẩn' };
 async function veDon(ma, sdt) {
   clearTimeout(henDon);
   const el = $('trang');
@@ -834,26 +827,22 @@ const CS = {
   'giao-hang': ['Chính sách giao hàng', `
     <h2>Phạm vi giao hàng</h2>
     <ul>
-      <li><b>Phụ kiện</b> (đèn, lọc, phân nền, vi sinh…): giao toàn quốc qua GHN. Nội thành TP.HCM có thể chọn giao hỏa tốc (Ahamove).</li>
-      <li><b>Cá, tép, ốc, cây thủy sinh</b>: chỉ giao trong bán kính khoảng <b>500km</b> từ TP.HCM và không gửi ra các đặc khu đảo, vì đường xa hàng sống dễ chết.</li>
+      <li><b>Phụ kiện</b> (đèn, lọc, phân nền, vi sinh…): giao toàn quốc.</li>
+      <li><b>Cá, tép, ốc, cây thủy sinh</b>: chỉ giao hỏa tốc hoặc gửi nhà xe, trong bán kính khoảng <b>500km</b> từ TP.HCM và không gửi ra các đặc khu đảo, vì đường xa hàng sống dễ chết.</li>
     </ul>
     <p>Khách ở TP.HCM có thể đến cửa hàng tại <b>451A-451B Vườn Lài, P. Phú Thọ Hòa, TP. Hồ Chí Minh</b> (mở cửa 9:00 – 21:00 hằng ngày) để xem và mua trực tiếp.</p>
-    <h2>Cách giao và phí ship</h2>
-    <p>Khi đặt hàng, bạn chọn tỉnh / thành và phường / xã — web báo ngay cách giao cho địa chỉ đó. Shop báo phí ship <b>trước khi bạn thanh toán</b>, rồi trang đơn hàng hiện mã QR đúng tổng tiền.</p>
+    <h2>Cách giao và phí vận chuyển</h2>
     <ul>
-      <li><b>Nội thành TP.HCM (địa giới cũ)</b>: hàng sống giao hỏa tốc trong ngày qua Ahamove, phí theo khoảng cách. Phụ kiện chọn GHN (tiết kiệm) hoặc Ahamove (hỏa tốc).</li>
-      <li><b>Đi tỉnh, có hàng sống</b>: hàng được đóng <b>thùng xốp giữ nhiệt</b>, túi bơm oxy và gửi nhà xe. Phí ship = <b>phí ship ra bến xe + phí nhà xe + 30.000đ thùng xốp</b>. Shop gọi để chọn nhà xe gần bạn nhất và báo phí.</li>
-      <li><b>Đi tỉnh, chỉ có phụ kiện</b>: giao qua GHN theo bảng giá GHN.</li>
+      <li><b>Nội thành TP.HCM (địa giới cũ)</b>: hàng sống giao hỏa tốc trong ngày, phí theo khoảng cách.</li>
+      <li><b>Đi tỉnh, có hàng sống</b>: hàng được đóng <b>thùng xốp giữ nhiệt</b> và gửi nhà xe. <b>Tổng phí vận chuyển = phí vận chuyển ra bến xe + phí nhà xe + 30.000đ thùng xốp</b>. Shop gọi để chọn nhà xe gần bạn nhất và báo phí.</li>
+      <li><b>Phụ kiện</b>: phí theo bảng giá của đơn vị vận chuyển.</li>
     </ul>
-    <h2>Ưu đãi phí ship</h2>
-    <ul>
-      <li><b>Gửi nhà xe</b>: đơn có cá, tép, ốc, cây từ <b>500.000đ</b> miễn 30.000đ thùng xốp; từ <b>1.500.000đ</b> miễn cả thùng xốp và phí ship ra bến (phí nhà xe khách trả).</li>
-      <li><b>Giao GHN, hỏa tốc</b>: đơn từ <b>500.000đ</b> shop hỗ trợ 30.000đ phí ship; từ <b>1.000.000đ</b> hỗ trợ 50.000đ (áp dụng cả phụ kiện và hàng sống, tối đa bằng phí ship).</li>
-    </ul>
+    <h2>Ưu đãi gửi nhà xe</h2>
+    <p>Đơn có cá, tép, ốc, cây từ <b>500.000đ</b> miễn 30.000đ thùng xốp; từ <b>1.500.000đ</b> miễn cả thùng xốp và phí vận chuyển ra bến xe (phí nhà xe khách trả).</p>
     <h2>Thời gian xử lý</h2>
     <ul>
       <li>Đơn được đóng gói và gửi đi trong ngày hoặc ngày kế tiếp sau khi shop nhận được thanh toán.</li>
-      <li>Hỏa tốc nội thành: trong ngày. GHN: nội thành 1–2 ngày, các tỉnh 2–5 ngày. Nhà xe: tùy tuyến, thường trong ngày hoặc qua đêm.</li>
+      <li>Hỏa tốc nội thành: trong ngày. Nhà xe: tùy tuyến, thường trong ngày hoặc qua đêm. Phụ kiện: nội thành 1–2 ngày, các tỉnh 2–5 ngày.</li>
     </ul>
     <h2>Khi nhận hàng</h2>
     <p>Bạn cần <b>quay video liên tục, không cắt, đủ 6 mặt thùng hàng</b> trước khi mở và trong suốt lúc mở. Video là căn cứ duy nhất để shop giải quyết đổi trả, hoàn tiền — <b>không có video, shop không giải quyết</b>. Kiện hàng bị móp, rách hoặc ướt bất thường, vui lòng chụp ảnh và báo shop ngay.</p>`],
