@@ -132,6 +132,13 @@ img{max-width:100%;display:block}
 .truong select{width:100%;border:1px solid var(--vien);border-radius:12px;padding:11px 12px;font:inherit;outline:none;background:#fff;color:var(--chu)}
 .truong select:focus{border-color:var(--xanh2)}
 .truong select:disabled{background:var(--nen);color:var(--chu2)}
+.truong input:disabled{background:var(--nen);color:var(--chu2)}
+.cb{position:relative}
+.cb-ds{display:none;position:absolute;left:0;right:0;top:100%;z-index:30;background:#fff;border:1px solid var(--vien);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.14);max-height:260px;overflow:auto;margin-top:4px}
+.cb-ds.cb-mo{display:block}
+.cb-ds button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;font-size:14px;color:var(--chu);border-bottom:1px solid #F1F5F9}
+.cb-ds button:hover,.cb-ds button.dau{background:var(--xanhnhat)}
+.cb-ds .rong{padding:10px 12px;font-size:13px;color:var(--chu2)}
 .hai-cot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:520px){.hai-cot{grid-template-columns:1fr}}
 .giao{border-radius:10px;padding:10px 12px;font-size:13.5px;margin:0 0 12px;line-height:1.5}
@@ -595,11 +602,53 @@ function boHangSong() {
   toast('Đã bỏ khỏi giỏ');
   veGiao();
 }
+// Ô tỉnh / phường gõ để tìm (không dấu cũng được). Giá trị thật nằm ở input ẩn f-tinh / f-xa.
+const tenTinh = (p) => p.t.replace(/^(Thành phố|Tỉnh) /, '');
+function cbNguon(loai) {
+  if (loai === 'tinh') return (DVHC || []).map(p => [p.m, tenTinh(p)]);
+  const p = (DVHC || []).find(v => v.m === (parseInt($('f-tinh').value) || 0));
+  return p ? p.x.map(x => [x[0], x[1]]) : [];
+}
+function cbLoc(loai, q) {
+  const ds = cbNguon(loai); q = boDau(q.trim()); if (!q) return ds;
+  const ngan = (t) => boDau(t).replace(/^(phuong|xa|thi tran|dac khu) /, '');
+  return ds.filter(x => boDau(x[1]).includes(q)).sort((a, b) => (ngan(a[1]).startsWith(q) ? 0 : 1) - (ngan(b[1]).startsWith(q) ? 0 : 1));
+}
+function cbVe(loai, q) {
+  const o = $(`f-${loai}-ds`); if (!o) return;
+  const l = cbLoc(loai, q);
+  o.innerHTML = l.length ? l.slice(0, 80).map((x, i) => `<button type="button"${i === 0 && q.trim() ? ' class="dau"' : ''} onmousedown="event.preventDefault();cbChon('${loai}',${x[0]})">${esc(x[1])}</button>`).join('') : '<div class="rong">Không tìm thấy — thử gõ ít chữ hơn</div>';
+  o.classList.add('cb-mo'); o.scrollTop = 0;
+}
+function cbMo(loai) { const i = $(`f-${loai}-o`); if (!i || i.disabled) return; i.select(); cbVe(loai, ''); }
+function cbGo(loai) {
+  const h = $(`f-${loai}`);
+  if (h.value) { h.value = ''; if (loai === 'tinh') chonTinh(); else veGiao(); }
+  cbVe(loai, $(`f-${loai}-o`).value);
+}
+function cbRoi(loai) {
+  setTimeout(() => {
+    const o = $(`f-${loai}-ds`), i = $(`f-${loai}-o`), h = $(`f-${loai}`); if (!o || !i) return;
+    o.classList.remove('cb-mo');
+    if (!h.value && i.value.trim()) { const l = cbLoc(loai, i.value); if (l.length === 1) cbChon(loai, l[0][0], true); }
+    if (h.value) { const x = cbNguon(loai).find(v => v[0] === parseInt(h.value)); if (x) i.value = x[1]; }
+  }, 150);
+}
+function cbPhim(e, loai) {
+  if (e.key === 'Enter') { e.preventDefault(); const l = cbLoc(loai, $(`f-${loai}-o`).value); if (l.length) cbChon(loai, l[0][0]); }
+  else if (e.key === 'Escape') $(`f-${loai}-ds`)?.classList.remove('cb-mo');
+}
+function cbChon(loai, id, imLang) {
+  const x = cbNguon(loai).find(v => v[0] === id); if (!x) return;
+  $(`f-${loai}`).value = id; $(`f-${loai}-o`).value = x[1]; $(`f-${loai}-ds`).classList.remove('cb-mo');
+  if (loai === 'tinh') { chonTinh(); if (!imLang) setTimeout(() => $('f-xa-o')?.focus(), 0); }
+  else { veGiao(); if (!imLang) $('f-xa-o').blur(); }
+}
 function chonTinh(maXaChon) {
-  const m = parseInt($('f-tinh').value) || 0, o = $('f-xa');
-  const p = (DVHC || []).find(v => v.m === m);
-  o.innerHTML = `<option value="">${p ? '— Chọn phường / xã —' : '— Chọn tỉnh trước —'}</option>` + (p ? p.x.map(x => `<option value="${x[0]}"${x[0] === maXaChon ? ' selected' : ''}>${esc(x[1])}</option>`).join('') : '');
-  o.disabled = !p;
+  const m = parseInt($('f-tinh').value) || 0, o = $('f-xa-o'), h = $('f-xa');
+  const p = (DVHC || []).find(v => v.m === m), x = p && maXaChon ? p.x.find(v => v[0] === maXaChon) : null;
+  h.value = x ? x[0] : ''; o.value = x ? x[1] : '';
+  o.disabled = !p; o.placeholder = p ? 'Gõ tên phường / xã để tìm' : 'Chọn tỉnh trước';
   veGiao();
 }
 function veDatHang() {
@@ -608,11 +657,11 @@ function veDatHang() {
   moHop(`<div class="hop-dau"><button class="dong" onclick="veGio()" aria-label="Quay lại">←</button><b>Thông tin nhận hàng</b><button class="dong" onclick="dongHop()" aria-label="Đóng">✕</button></div>
   <div class="hop-than">
     <form id="f-dat" onsubmit="guiDon(event)">
-      <div class="truong"><label for="f-ten">Họ tên người nhận</label><input id="f-ten" autocomplete="name" required maxlength="60" value="${esc(luu.ten || '')}"></div>
+      <div class="truong"><label for="f-ten">Tên người nhận</label><input id="f-ten" autocomplete="name" required maxlength="60" value="${esc(luu.ten || '')}"></div>
       <div class="truong"><label for="f-sdt">Số điện thoại</label><input id="f-sdt" type="tel" inputmode="numeric" autocomplete="tel" required maxlength="12" placeholder="VD 0901234567" value="${esc(luu.sdt || '')}"></div>
       <div class="hai-cot">
-        <div class="truong"><label for="f-tinh">Tỉnh / Thành phố</label><select id="f-tinh" required onchange="chonTinh()"><option value="">Đang tải...</option></select></div>
-        <div class="truong"><label for="f-xa">Phường / Xã</label><select id="f-xa" required disabled onchange="veGiao()"><option value="">— Chọn tỉnh trước —</option></select></div>
+        <div class="truong"><label for="f-tinh-o">Tỉnh / Thành phố</label><div class="cb"><input id="f-tinh-o" autocomplete="off" placeholder="Đang tải..." disabled oninput="cbGo('tinh')" onfocus="cbMo('tinh')" onblur="cbRoi('tinh')" onkeydown="cbPhim(event,'tinh')"><input type="hidden" id="f-tinh"><div class="cb-ds" id="f-tinh-ds"></div></div></div>
+        <div class="truong"><label for="f-xa-o">Phường / Xã</label><div class="cb"><input id="f-xa-o" autocomplete="off" placeholder="Chọn tỉnh trước" disabled oninput="cbGo('xa')" onfocus="cbMo('xa')" onblur="cbRoi('xa')" onkeydown="cbPhim(event,'xa')"><input type="hidden" id="f-xa"><div class="cb-ds" id="f-xa-ds"></div></div></div>
       </div>
       <div class="truong"><label for="f-dc">Số nhà, tên đường</label><input id="f-dc" autocomplete="address-line1" required maxlength="200" placeholder="VD 451A Vườn Lài" value="${esc(luu.dc || '')}"></div>
       <div id="f-giao"></div>
@@ -628,10 +677,10 @@ function veDatHang() {
     </form>
   </div>`);
   taiDVHC().then(d => {
-    const t = $('f-tinh'); if (!t) return;
-    const tinhLuu = luu.maXa ? (timXa(luu.maXa)?.p.m || 0) : 0;
-    t.innerHTML = '<option value="">— Chọn tỉnh / thành —</option>' + d.map(p => `<option value="${p.m}"${p.m === tinhLuu ? ' selected' : ''}>${esc(p.t.replace(/^(Thành phố|Tỉnh) /, ''))}</option>`).join('');
-    if (tinhLuu) chonTinh(luu.maXa);
+    const t = $('f-tinh-o'); if (!t) return;
+    t.disabled = false; t.placeholder = 'Gõ tên tỉnh để tìm, VD Đồng Nai';
+    const pl = luu.maXa ? timXa(luu.maXa)?.p : null;
+    if (pl) { $('f-tinh').value = pl.m; t.value = tenTinh(pl); chonTinh(luu.maXa); }
   }).catch(() => { const l = $('f-loi'); if (l) l.textContent = 'Chưa tải được danh sách tỉnh / xã — tải lại trang giúp shop'; });
 }
 function chonTT() { cachTra = 'ck'; }
@@ -640,7 +689,7 @@ async function guiDon(e) {
   const ten = $('f-ten').value.trim(), sdt = $('f-sdt').value.replace(/\D/g, ''), dc = $('f-dc').value.trim(), ghiChu = $('f-gc').value.trim();
   const maXa = parseInt($('f-xa').value) || 0, k = maXa ? timXa(maXa) : null;
   const loi = $('f-loi'); loi.textContent = '';
-  if (ten.length < 2) { loi.textContent = 'Nhập họ tên người nhận'; return; }
+  if (ten.length < 2) { loi.textContent = 'Nhập tên người nhận'; return; }
   if (!/^0\d{9}$/.test(sdt)) { loi.textContent = 'Số điện thoại gồm 10 số, bắt đầu bằng 0'; return; }
   if (!k) { loi.textContent = 'Chọn tỉnh / thành và phường / xã'; return; }
   if (dc.length < 3) { loi.textContent = 'Nhập số nhà, tên đường'; return; }
