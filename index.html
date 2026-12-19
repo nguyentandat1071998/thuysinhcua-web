@@ -252,7 +252,7 @@ a.nut-them{display:flex;align-items:center;justify-content:center}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"PetStore","name":"CUA Aquarium","url":"https://thuysinhcua.com","logo":"https://thuysinhcua.com/logo.png","image":"https://thuysinhcua.com/logo.png","telephone":"+84707519198","address":{"@type":"PostalAddress","streetAddress":"451A-451B Vườn Lài","addressLocality":"Phường Phú Thọ Hòa","addressRegion":"TP. Hồ Chí Minh","addressCountry":"VN"},"geo":{"@type":"GeoCoordinates","latitude":10.7882148,"longitude":106.6233454},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"09:00","closes":"21:00"}],"hasMap":"https://maps.google.com/?cid=9804802554499382700","sameAs":["https://www.facebook.com/cuaaquarium","https://www.tiktok.com/@cuaaquarium","https://shopee.vn/cua_aqua"]}</script>
 </head>
 <body>
-<div class="thongbao" id="thongbao">🐟 <b>Cá, tép, cây</b> chỉ giao hỏa tốc hoặc gửi nhà xe trong bán kính 500km · <a href="#/chinh-sach/giao-hang">Chi tiết</a></div>
+<div class="thongbao" id="thongbao">🐟 <b>Cá, tép, ốc, cây</b> chỉ giao hỏa tốc hoặc gửi nhà xe<br>trong bán kính 500km · <a href="#/chinh-sach/giao-hang">Chi tiết</a></div>
 <header class="dau">
   <div class="khung">
     <a class="logo" href="/"><img src="/logo.png" alt="CUA Aquarium" onerror="this.style.display='none'"><span>CUA Aquarium<small>Thuỷ sinh & phụ kiện bể cá</small></span></a>
@@ -519,7 +519,7 @@ function veGiao() {
   if (!k) { o.innerHTML = ''; return; }
   const v = k.x[2], song = gioCoSong(), tien = tongGio(), ts = tienSong();
   if (song.length && v === 0) {
-    o.innerHTML = `<div class="giao loi"><b class="t">Khu vực này shop chưa gửi được cá, tép, ốc, cây</b>Hàng sống chỉ giao trong bán kính khoảng 500km từ TP.HCM (không gửi ra đảo) vì đường xa cá dễ chết. Bạn vẫn đặt được phụ kiện.
+    o.innerHTML = `<div class="giao loi"><b class="t">Khu vực này shop chưa gửi được cá, tép, ốc, cây</b>Hàng sống chỉ giao trong bán kính khoảng 500km từ TP.HCM (không gửi ra đảo). Bạn vẫn đặt được phụ kiện.
       <div style="margin-top:8px"><button type="button" class="nut-phu" onclick="boHangSong()">Bỏ ${song.length} món hàng sống khỏi giỏ</button></div></div>`;
     if (nut) nut.disabled = true; return;
   }
@@ -828,9 +828,8 @@ const CS = {
     <h2>Phạm vi giao hàng</h2>
     <ul>
       <li><b>Phụ kiện</b> (đèn, lọc, phân nền, vi sinh…): giao toàn quốc.</li>
-      <li><b>Cá, tép, ốc, cây thủy sinh</b>: chỉ giao hỏa tốc hoặc gửi nhà xe, trong bán kính khoảng <b>500km</b> từ TP.HCM và không gửi ra các đặc khu đảo, vì đường xa hàng sống dễ chết.</li>
+      <li><b>Cá, tép, ốc, cây thủy sinh</b>: chỉ giao hỏa tốc hoặc gửi nhà xe, trong bán kính khoảng <b>500km</b> từ TP.HCM và không gửi ra các đặc khu đảo.</li>
     </ul>
-    <p>Khách ở TP.HCM có thể đến cửa hàng tại <b>451A-451B Vườn Lài, P. Phú Thọ Hòa, TP. Hồ Chí Minh</b> (mở cửa 9:00 – 21:00 hằng ngày) để xem và mua trực tiếp.</p>
     <h2>Cách giao và phí vận chuyển</h2>
     <ul>
       <li><b>Nội thành TP.HCM (địa giới cũ)</b>: hàng sống giao hỏa tốc trong ngày, phí theo khoảng cách.</li>
