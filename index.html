@@ -166,6 +166,12 @@ img{max-width:100%;display:block}
 .cho-phi b.t{display:block;font-size:15px;margin-bottom:4px}
 .dong-phi{display:flex;gap:8px;font-size:14px;padding:4px 0}
 .dong-phi span:first-child{flex:1;color:var(--chu2)}
+.sp-tt{display:flex;gap:8px;font-size:13.5px;padding:5px 0;border-bottom:1px dashed var(--vien)}
+.sp-tt span:first-child{flex:1}
+.camket-tt{background:#FFFBEB;border:1px solid #FCD34D;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:0 0 12px;line-height:1.5}
+.camket-tt label{display:flex;gap:8px;align-items:center;font-weight:700;margin-top:6px;cursor:pointer}
+.camket-tt input{width:18px;height:18px;flex:none;accent-color:var(--xanh)}
+.nut-chinh.cho,.nut-chinh.cho:disabled{background:#9CA3AF}
 .tt-ck{background:#ECFDF5;border:1px solid #A7F3D0;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
 .tt-ck b{display:block;font-size:14.5px;margin-bottom:2px}
 .cs-khung{max-width:820px;margin:0 auto;padding:22px 16px 36px}
@@ -532,51 +538,53 @@ let giaoHienTai = null;   // { v, cachGiao } của địa chỉ đang chọn
 // Phí ship tự động: worker hỏi giá các hãng (cổng vận chuyển) -> khách chọn, mặc định rẻ nhất
 let shipDs = null, shipChon = '', shipLan = 0, shipXemHet = false, shipThuCong = false;
 const SHIP_HIEN = 4;   // mỗi nhóm hiện 4 lựa chọn rẻ nhất, còn lại bấm "Xem thêm"
-function hopLienHe(tieuDe, chu, soMon) {
-  return `<div class="giao ${chu ? 'loi' : 'xe'}"><b class="t">${tieuDe}</b>${chu || ''}
-    <div class="lien-he"><a class="nut-phu" href="https://zalo.me/0707519198" target="_blank" rel="noopener">💬 Nhắn Zalo shop</a><a class="nut-phu" href="tel:0707519198">📞 Gọi 0707 519 198</a>${soMon ? `<button type="button" class="nut-phu" onclick="boHangSong()">Bỏ ${soMon} món này để đặt phụ kiện</button>` : ''}</div></div>`;
+// Nút cuối trang: tt = Thanh toán (QR) · xe = gửi đơn qua Zalo để chọn nhà xe · zalo = gửi đơn qua Zalo · khoa = không đặt được
+let nutCheDo = 'tt';
+const NUT_CHU = { tt: 'Thanh toán', xe: 'Gửi đơn hàng - Chọn nhà xe', zalo: 'Gửi đơn hàng qua Zalo', khoa: 'Thanh toán' };
+function datNut(cd) { nutCheDo = cd; const n = $('f-nut'); if (!n || n.dataset.cho) return; n.textContent = NUT_CHU[cd]; n.disabled = cd === 'khoa'; }
+function hopLienHe(tieuDe, chu, soMon, nutLienHe = true) {
+  return `<div class="giao ${nutLienHe ? 'loi' : 'xe'}"><b class="t">${tieuDe}</b>${chu || ''}
+    <div class="lien-he">${nutLienHe ? `<a class="nut-phu" href="https://zalo.me/0707519198" target="_blank" rel="noopener">💬 Nhắn Zalo shop</a><a class="nut-phu" href="tel:0707519198">📞 Gọi 0707 519 198</a>` : ''}${soMon ? `<button type="button" class="nut-phu" onclick="boHangSong()">Bỏ ${soMon} món này để đặt phụ kiện</button>` : ''}</div></div>`;
 }
 function capNhatTong() {
   const c = shipDs?.find(x => x.id === shipChon), tien = tongGio();
   const t = $('f-tong'); if (t) t.textContent = fmt(tien);
-  const p = $('f-phi'); if (p) p.textContent = c ? (c.phi ? fmt(c.phi) : 'Miễn phí') : shipThuCong ? 'Shop báo sau' : 'Chọn địa chỉ để tính';
-  const tt = $('f-tongtt'); if (tt) tt.textContent = shipThuCong && !c ? fmt(tien) + ' + ship' : fmt(tien + (c?.phi || 0));
+  const p = $('f-phi'); if (p) p.textContent = c ? (c.phi ? fmt(c.phi) : 'Miễn phí') : nutCheDo === 'xe' || nutCheDo === 'zalo' ? 'Shop báo qua Zalo' : 'Chọn địa chỉ để tính';
+  const tt = $('f-tongtt'); if (tt) tt.textContent = fmt(tien + (c?.phi || 0));
 }
+const KHOI_XE = (n) => hopLienHe('Sản phẩm hàng tươi sống cần giao trong ngày, quý khách liên hệ chọn nhà xe', 'Bấm <b>Gửi đơn hàng - Chọn nhà xe</b> bên dưới, thông tin đơn được gửi qua Zalo để shop chọn nhà xe gần bạn và báo phí.', n, false);
+const KHOI_HO = () => hopLienHe('Hồ kính, chân hồ cần xe phù hợp', 'Bấm <b>Gửi đơn hàng qua Zalo</b> bên dưới, shop sẽ báo phí giao cho bạn.', 0, false);
+const KHOI_NGOAI = (n, them) => hopLienHe('Hàng tươi sống cần giao trong ngày, địa chỉ quý khách nằm ngoài khu vực giao hàng', them, n);
 function veGiao() {
   const o = $('f-giao'); if (!o) return;
   const maXa = parseInt($('f-xa')?.value) || 0, k = maXa ? timXa(maXa) : null;
-  const nut = $('f-nut');
   giaoHienTai = null; shipDs = null; shipThuCong = false; shipXemHet = false; const lan = ++shipLan;
-  if (nut) nut.disabled = false;
-  capNhatTong();
+  datNut('tt'); capNhatTong();
   if (!k) { o.innerHTML = ''; return; }
   const v = k.x[2], song = gioGiaoRieng(), coHo = gio.some(x => LA_HO(DS.find(s => s.id === x.id)));
-  const chan = (html) => { o.innerHTML = html; if (nut) nut.disabled = true; };
-  if (song.length && v === 0) return chan(hopLienHe('Hàng tươi sống cần giao trong ngày, địa chỉ quý khách nằm ngoài khu vực giao hàng', 'Cá, tép, ốc, cây, hồ kính, chân hồ chỉ giao trong bán kính khoảng 500km từ TP.HCM (không gửi ra đảo). Bạn vẫn đặt được phụ kiện.', song.length));
-  if (song.length && v === 2) return chan(hopLienHe('Sản phẩm hàng tươi sống cần giao trong ngày, quý khách liên hệ chọn nhà xe', '', song.length));
-  if (coHo && v === 1) return chan(hopLienHe('Hồ kính, chân hồ cần xe phù hợp, quý khách liên hệ để shop báo phí giao', '', 0));
+  const dung = (html, cd) => { o.innerHTML = html; datNut(cd); capNhatTong(); };
+  if (song.length && v === 0) return dung(KHOI_NGOAI(song.length, 'Cá, tép, ốc, cây, hồ kính, chân hồ chỉ giao trong bán kính khoảng 500km từ TP.HCM (không gửi ra đảo). Bạn vẫn đặt được phụ kiện.'), 'khoa');
+  if (song.length && v === 2) return dung(KHOI_XE(song.length), 'xe');
+  if (coHo && v === 1) return dung(KHOI_HO(), 'zalo');
   o.innerHTML = `<div class="giao ok"><b class="t">🚚 Đang tính phí ship...</b>Đang hỏi giá các đơn vị vận chuyển cho địa chỉ của bạn.</div>`;
-  if (nut) nut.disabled = true;
+  datNut('khoa');
   fetch(API + '/ship', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ maXa, items: gio.map(x => ({ id: x.id, sl: x.sl })) }) })
     .then(r => r.json()).then(j => {
       if (lan !== shipLan || !$('f-giao')) return;
-      if (nut) nut.disabled = false;
       if (!j.ok) throw new Error(j.loi || '');
-      if (j.loai === 'ngoai') return chan(hopLienHe('Hàng tươi sống cần giao trong ngày, địa chỉ quý khách nằm ngoài khu vực giao hàng', 'Bạn vẫn đặt được phụ kiện.', song.length));
-      if (j.loai === 'nhaxe') return chan(hopLienHe('Sản phẩm hàng tươi sống cần giao trong ngày, quý khách liên hệ chọn nhà xe', '', song.length));
-      if (j.loai === 'lienhe') return chan(hopLienHe('Hồ kính, chân hồ cần xe phù hợp, quý khách liên hệ để shop báo phí giao', '', 0));
+      if (j.loai === 'ngoai') return dung(KHOI_NGOAI(song.length, 'Bạn vẫn đặt được phụ kiện.'), 'khoa');
+      if (j.loai === 'nhaxe') return dung(KHOI_XE(song.length), 'xe');
+      if (j.loai === 'lienhe') return dung(KHOI_HO(), 'zalo');
       if (j.loai === 'ds' && j.ds?.length) {
         shipDs = j.ds;
         if (!shipDs.some(x => x.id === shipChon)) shipChon = shipDs[0].id;   // mặc định rẻ nhất
-        return veShip();
+        datNut('tt'); return veShip();
       }
       throw new Error('');
     }).catch(() => {
       if (lan !== shipLan || !$('f-giao')) return;
-      if (nut) nut.disabled = false;
       shipThuCong = true; giaoHienTai = { v, cachGiao: song.length ? 'hoatoc' : 'ghn' };
-      o.innerHTML = `<div class="giao xe"><b class="t">Chưa tính được phí ship tự động</b>Bạn vẫn đặt hàng bình thường. Shop sẽ báo phí ship, sau đó trang đơn hàng hiện mã QR đúng tổng tiền.</div>`;
-      capNhatTong();
+      dung(`<div class="giao xe"><b class="t">Chưa tính được phí ship tự động</b>Bấm <b>Gửi đơn hàng qua Zalo</b> bên dưới, shop sẽ báo phí ship cho bạn.</div>`, 'zalo');
     });
 }
 function veShip() {
@@ -594,12 +602,12 @@ function veShip() {
   capNhatTong();
 }
 function chonShip(id) { shipChon = id; veShip(); }
-function chonCachGiao(v) { window.__chonGiao = v; if (giaoHienTai) giaoHienTai.cachGiao = v; }
 function boHangSong() {
   const bo = new Set(gioGiaoRieng().map(x => x.id));
   gio = gio.filter(x => !bo.has(x.id)); luuGio();
-  if (!gio.length) { toast('Giỏ hàng đã trống'); veGio(); return; }
+  if (!gio.length) { toast('Giỏ hàng đã trống'); veTrangTT(); return; }
   toast('Đã bỏ khỏi giỏ');
+  const ds = $('f-sp'); if (ds) ds.innerHTML = dongSPTT();
   veGiao();
 }
 // Ô tỉnh / phường gõ để tìm (không dấu cũng được). Giá trị thật nằm ở input ẩn f-tinh / f-xa.
@@ -651,11 +659,16 @@ function chonTinh(maXaChon) {
   o.disabled = !p; o.placeholder = p ? 'Gõ tên phường / xã để tìm' : 'Chọn tỉnh trước';
   veGiao();
 }
-function veDatHang() {
-  if (!gio.length) return;
+// ===== Trang thanh toán (#/thanh-toan) — trang riêng, không còn là cửa sổ nổi =====
+function veDatHang() { if (location.hash === '#/thanh-toan') dinhTuyen(); else location.hash = '#/thanh-toan'; }
+const dongSPTT = () => gio.map(x => ({ ...x, s: DS.find(s => s.id === x.id) })).filter(x => x.s).map(x => `<div class="sp-tt"><span>${esc(x.s.ten)} <b>× ${x.sl}</b></span><span>${fmt(x.s.gia * x.sl)}</span></div>`).join('');
+function veTrangTT() {
+  const el = $('trang');
+  if (!gio.length) { el.innerHTML = `<div class="khung"><div class="khung-tra"><div class="trangthai">Giỏ hàng đang trống.<br><br><a class="nut-phu" href="/">Tiếp tục mua sắm</a></div></div></div>`; return; }
   let luu = {}; try { luu = JSON.parse(localStorage.getItem('cua_khach') || '{}'); } catch(e) {}
-  moHop(`<div class="hop-dau"><button class="dong" onclick="veGio()" aria-label="Quay lại">←</button><b>Thông tin nhận hàng</b><button class="dong" onclick="dongHop()" aria-label="Đóng">✕</button></div>
-  <div class="hop-than">
+  shipDs = null; shipThuCong = false; nutCheDo = 'tt';
+  el.innerHTML = `<div class="khung"><div class="khung-tra">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><button type="button" class="dong" onclick="moGio()" aria-label="Quay lại giỏ hàng">←</button><h2 style="margin:0;font-size:20px">Thanh toán</h2></div>
     <form id="f-dat" onsubmit="guiDon(event)">
       <div class="truong"><label for="f-ten">Tên người nhận</label><input id="f-ten" autocomplete="name" required maxlength="60" value="${esc(luu.ten || '')}"></div>
       <div class="truong"><label for="f-sdt">Số điện thoại</label><input id="f-sdt" type="tel" inputmode="numeric" autocomplete="tel" required maxlength="12" placeholder="VD 0901234567" value="${esc(luu.sdt || '')}"></div>
@@ -667,15 +680,17 @@ function veDatHang() {
       <div id="f-giao"></div>
       <div class="truong"><label for="f-gc">Ghi chú (không bắt buộc)</label><input id="f-gc" maxlength="300" placeholder="VD: giao giờ hành chính, gọi trước khi giao"></div>
       <input class="an" id="f-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label class="camket"><input type="checkbox" id="f-video" required><span>Khi nhận hàng, tôi sẽ <b>quay video liên tục, đủ 6 mặt thùng hàng</b> trước và trong lúc mở. Không có video, shop không giải quyết đổi trả, bảo hành.</span></label>
-      <div class="tt-ck"><b>📱 Thanh toán chuyển khoản QR</b>Đặt hàng xong, trang đơn hàng hiện mã QR đúng tổng tiền (tiền hàng + phí ship) để bạn quét. Shop giao hàng sau khi nhận được tiền. <a href="#/chinh-sach/thanh-toan" style="color:var(--nuoc);font-weight:700" onclick="dongHopNgam()">Xem chi tiết</a></div>
+      <div id="f-sp" style="margin-top:4px">${dongSPTT()}</div>
       <div class="dong-phi"><span>Tiền hàng</span><span id="f-tong">${fmt(tongGio())}</span></div>
       <div class="dong-phi"><span>Phí ship</span><span id="f-phi">Chọn địa chỉ để tính</span></div>
       <div class="tong" style="margin-bottom:12px"><span>Tổng thanh toán</span><span id="f-tongtt">${fmt(tongGio())}</span></div>
+      <div class="camket-tt">Quý khách vui lòng quay video 6 mặt kiện hàng và xuyên suốt khi khui hàng
+        <label><input type="checkbox" id="f-video"> Tôi xác nhận</label></div>
       <div class="loi" id="f-loi"></div>
-      <button class="nut-chinh" id="f-nut" type="submit">Xác nhận đặt hàng</button>
+      <button class="nut-chinh" id="f-nut" type="submit">Thanh toán</button>
+      <div id="f-qr"></div>
     </form>
-  </div>`);
+  </div></div>`;
   taiDVHC().then(d => {
     const t = $('f-tinh-o'); if (!t) return;
     t.disabled = false; t.placeholder = 'Gõ tên tỉnh để tìm, VD Đồng Nai';
@@ -684,8 +699,64 @@ function veDatHang() {
   }).catch(() => { const l = $('f-loi'); if (l) l.textContent = 'Chưa tải được danh sách tỉnh / xã — tải lại trang giúp shop'; });
 }
 function chonTT() { cachTra = 'ck'; }
+// Khung QR thanh toán (dùng chung cho trang thanh toán và trang #/tt/...)
+function khungQR(qr, ma, soTien) {
+  if (!qr) return '';
+  const src = `https://img.vietqr.io/image/${encodeURIComponent(qr.nganHang)}-${encodeURIComponent(qr.stk)}-compact2.png?amount=${soTien}&addInfo=${encodeURIComponent(ma)}${qr.tenChu ? `&accountName=${encodeURIComponent(qr.tenChu)}` : ''}`;
+  return `<div class="qr" style="margin-top:12px"><img src="${src}" alt="Mã QR chuyển khoản">
+    <div class="dl"><span>Số tiền</span><b>${fmt(soTien)}</b><span>Nội dung</span><b>${esc(ma)} <button type="button" class="chep" onclick="chep('${esc(ma)}')">Chép</button></b><span>Số TK</span><b>${esc(qr.stk)} <button type="button" class="chep" onclick="chep('${esc(qr.stk)}')">Chép</button></b>${qr.tenChu ? `<span>Chủ TK</span><b>${esc(qr.tenChu)}</b>` : ''}</div>
+    <div class="ghichu" style="margin-top:10px">Hệ thống sẽ tự xác nhận đơn khi quý khách thanh toán thành công.</div></div>`;
+}
+let henTT = null;
+function nutCho(n) { if (!n) return; n.dataset.cho = '1'; n.textContent = 'Chờ thanh toán'; n.disabled = true; n.classList.add('cho'); }
+async function hoiTT(ma, sdt, veLai) {
+  clearTimeout(henTT);
+  try {
+    const j = await fetch(API + '/tt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ma, sdt }) }).then(r => r.json());
+    if (!j.ok) throw new Error(j.loi || '');
+    if (j.xong) {
+      gio = []; luuGio();
+      try { localStorage.removeItem('cua_tt'); const ds = JSON.parse(localStorage.getItem('cua_don') || '[]'); ds.unshift({ ma: j.maDon, sdt }); localStorage.setItem('cua_don', JSON.stringify(ds.slice(0, 10))); } catch(e) {}
+      location.hash = `#/don/${j.maDon}/${sdt}`; return;
+    }
+    if (veLai) veLai(j);
+    const ghi = $('tt-da'); if (ghi) ghi.innerHTML = j.daTT > 0 ? `Shop đã nhận ${fmt(j.daTT)} — còn thiếu <b>${fmt(j.tongTT - j.daTT)}</b>` : '';
+    if (j.conHan && location.hash.startsWith(`#/tt/${ma}/`)) henTT = setTimeout(() => hoiTT(ma, sdt), 8000);
+  } catch(e) { if (location.hash.startsWith(`#/tt/${ma}/`)) henTT = setTimeout(() => hoiTT(ma, sdt), 15000); }
+}
+// Trang #/tt/<mã>/<sđt>: mở lại phiên thanh toán (tải lại trang, quay lại sau)
+function veTT(ma, sdt) {
+  const el = $('trang');
+  el.innerHTML = `<div class="khung"><div class="khung-tra" id="tt-khung"><div class="trangthai">Đang tải...</div></div></div>`;
+  hoiTT(ma, sdt, (j) => {
+    const k = $('tt-khung'); if (!k) return;
+    if (!j.conHan) { k.innerHTML = `<div class="trangthai">Phiên thanh toán này đã hết hạn.<br>Nếu bạn đã chuyển khoản, vui lòng nhắn <a href="https://zalo.me/0707519198" style="color:var(--nuoc);font-weight:700">Zalo shop</a> kèm nội dung ${esc(ma)}.<br><br><a class="nut-phu" href="#/thanh-toan">Đặt lại</a></div>`; return; }
+    k.innerHTML = `<h2 style="margin:0 0 12px;font-size:20px">Thanh toán</h2>
+      ${(j.items || []).map(x => `<div class="sp-tt"><span>${esc(x.ten)} <b>× ${x.sl}</b></span><span>${fmt(x.gia * x.sl)}</span></div>`).join('')}
+      <div class="dong-phi"><span>Tiền hàng</span><span>${fmt(j.tong)}</span></div>
+      ${(j.phi || []).map(([t, v]) => `<div class="dong-phi"><span>${esc(t)}</span><span>${v ? fmt(v) : 'Miễn phí'}</span></div>`).join('')}
+      <div class="tong"><span>Tổng thanh toán</span><span>${fmt(j.tongTT)}</span></div>
+      ${j.diaChi ? `<div class="ghichu" style="margin:6px 0 12px">📍 ${esc(j.ten || '')} · ${esc(j.diaChi)}</div>` : ''}
+      <button class="nut-chinh cho" disabled>Chờ thanh toán</button>
+      <div class="ghichu" id="tt-da" style="margin-top:8px"></div>
+      ${khungQR(j.qr, ma, j.tongTT - (j.daTT || 0))}`;
+  });
+}
+// Nhà xe / hồ kính / chưa tính được phí: không tạo đơn — chép thông tin đơn rồi mở Zalo shop
+function guiZalo(ten, sdt, diaChi, ghiChu) {
+  const dong = gio.map(x => ({ ...x, s: DS.find(s => s.id === x.id) })).filter(x => x.s);
+  const txt = [`ĐƠN HÀNG TỪ WEB — ${nutCheDo === 'xe' ? 'nhờ shop chọn nhà xe' : 'nhờ shop báo phí giao'}`, `Tên: ${ten}`, `SĐT: ${sdt}`, `Địa chỉ: ${diaChi}`, 'Sản phẩm:',
+    ...dong.map(x => `- ${x.s.ten} × ${x.sl} = ${fmt(x.s.gia * x.sl)}`), `Tiền hàng: ${fmt(tongGio())}`, ghiChu ? `Ghi chú: ${ghiChu}` : ''].filter(Boolean).join('\n');
+  navigator.clipboard?.writeText(txt).catch(() => {});
+  window.open('https://zalo.me/0707519198', '_blank', 'noopener');
+  try { localStorage.setItem('cua_khach', JSON.stringify({ ten, sdt, dc: $('f-dc').value.trim(), maXa: parseInt($('f-xa').value) || 0 })); } catch(e) {}
+  $('f-qr').innerHTML = `<div class="giao ok" style="margin-top:12px"><b class="t">✅ Đã chép thông tin đơn hàng</b>Mở Zalo shop, <b>dán vào ô chat và gửi</b>. Shop sẽ ${nutCheDo === 'xe' ? 'chọn nhà xe gần bạn và ' : ''}báo phí, sau đó gửi mã thanh toán.
+    <textarea readonly style="width:100%;height:120px;margin-top:8px;border:1px solid var(--vien);border-radius:10px;padding:8px;font:inherit;font-size:13px">${esc(txt)}</textarea>
+    <div class="lien-he"><button type="button" class="nut-phu" onclick="chep(this.parentNode.previousElementSibling.value)">Chép lại</button><a class="nut-phu" href="https://zalo.me/0707519198" target="_blank" rel="noopener">💬 Mở Zalo shop</a></div></div>`;
+}
 async function guiDon(e) {
   e.preventDefault();
+  if (nutCheDo === 'khoa') return;
   const ten = $('f-ten').value.trim(), sdt = $('f-sdt').value.replace(/\D/g, ''), dc = $('f-dc').value.trim(), ghiChu = $('f-gc').value.trim();
   const maXa = parseInt($('f-xa').value) || 0, k = maXa ? timXa(maXa) : null;
   const loi = $('f-loi'); loi.textContent = '';
@@ -693,23 +764,25 @@ async function guiDon(e) {
   if (!/^0\d{9}$/.test(sdt)) { loi.textContent = 'Số điện thoại gồm 10 số, bắt đầu bằng 0'; return; }
   if (!k) { loi.textContent = 'Chọn tỉnh / thành và phường / xã'; return; }
   if (dc.length < 3) { loi.textContent = 'Nhập số nhà, tên đường'; return; }
-  if (!$('f-video').checked) { loi.textContent = 'Vui lòng đồng ý quay video khi nhận hàng'; return; }
-  if (gioGiaoRieng().length && k.x[2] === 0) { loi.textContent = 'Khu vực này chưa gửi được cá, tép, ốc, cây, hồ kính — bỏ các món này khỏi giỏ để đặt phụ kiện'; return; }
-  if (shipDs && !shipDs.some(x => x.id === shipChon)) { loi.textContent = 'Chọn đơn vị vận chuyển'; return; }
-  if (!shipDs && !shipThuCong) { loi.textContent = 'Đang tính phí ship, đợi giây lát rồi bấm lại'; return; }
+  if (!$('f-video').checked) { loi.textContent = 'Vui lòng tick "Tôi xác nhận" quay video khi nhận hàng'; return; }
   const diaChi = `${dc}, ${k.x[1]}, ${k.p.t}`;
-  const nut = $('f-nut'); nut.disabled = true; nut.textContent = 'Đang gửi đơn...';
+  if (nutCheDo === 'xe' || nutCheDo === 'zalo') return guiZalo(ten, sdt, diaChi, ghiChu);
+  if (!shipDs || !shipDs.some(x => x.id === shipChon)) { loi.textContent = 'Đang tính phí ship, đợi giây lát rồi bấm lại'; return; }
+  const nut = $('f-nut'); nut.disabled = true; nut.textContent = 'Đang tạo mã thanh toán...';
   try {
-    const r = await fetch(API + '/dat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ten, sdt, diaChi, dc, maXa, maTinh: k.p.m, cachGiao: giaoHienTai?.cachGiao || '', ship: shipDs ? shipChon : '', camKetVideo: true, ghiChu, cachTra, hp: $('f-hp').value, items: gio.map(x => ({ id: x.id, sl: x.sl })) }) });
+    const r = await fetch(API + '/tt-tao', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ten, sdt, diaChi, dc, maXa, maTinh: k.p.m, cachGiao: giaoHienTai?.cachGiao || '', ship: shipChon, camKetVideo: true, ghiChu, cachTra, hp: $('f-hp').value, items: gio.map(x => ({ id: x.id, sl: x.sl })) }) });
     const j = await r.json();
-    if (!j.ok) throw new Error(j.loi || 'Chưa gửi được đơn');
-    try { localStorage.setItem('cua_khach', JSON.stringify({ ten, sdt, dc, maXa })); } catch(e) {}
-    try { const ds = JSON.parse(localStorage.getItem('cua_don') || '[]'); ds.unshift({ ma: j.ma, sdt }); localStorage.setItem('cua_don', JSON.stringify(ds.slice(0, 10))); } catch(e) {}
-    gio = []; luuGio();
-    dongHop();
-    location.hash = `#/don/${j.ma}/${sdt}`;
-  } catch(err) { loi.textContent = err.message; nut.disabled = false; nut.textContent = 'Xác nhận đặt hàng'; if (/chọn lại đơn vị vận chuyển/.test(err.message)) veGiao(); }
+    if (!j.ok) throw new Error(j.loi || 'Chưa tạo được mã thanh toán');
+    try { localStorage.setItem('cua_khach', JSON.stringify({ ten, sdt, dc, maXa })); localStorage.setItem('cua_tt', JSON.stringify({ ma: j.ma, sdt })); } catch(e) {}
+    // Khóa form, nút thành "Chờ thanh toán" (xám), hiện QR ngay bên dưới
+    $('f-dat').querySelectorAll('input,button[type=button]').forEach(x => { if (!x.closest('.qr')) x.disabled = true; });
+    nutCho(nut);
+    $('f-qr').innerHTML = `<div class="ghichu" id="tt-da" style="margin-top:8px"></div>` + khungQR(j.qr, j.ma, j.tongTT);
+    $('f-qr').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    history.replaceState(null, '', `#/tt/${j.ma}/${sdt}`);
+    henTT = setTimeout(() => hoiTT(j.ma, sdt), 8000);
+  } catch(err) { loi.textContent = err.message; nut.disabled = false; nut.textContent = NUT_CHU.tt; if (/chọn lại đơn vị vận chuyển/.test(err.message)) veGiao(); }
 }
 
 // ===== Trang sản phẩm (1 link cho cả nhóm phân loại) =====
@@ -1028,10 +1101,12 @@ function dinhTuyen() {
   if (mSp) { history.replaceState(null, '', `/sp/${mSp[1]}${mSp[2] ? '?pl=' + mSp[2] : ''}`); h = '#/'; }
   const mDuong = location.pathname.match(/^\/sp\/([^/]+)\/?$/);
   if (h === '#/' && mDuong) { const pl = new URLSearchParams(location.search).get('pl'); h = `#/sp/${mDuong[1]}${pl ? '/' + encodeURIComponent(pl) : ''}`; }
-  clearTimeout(henDon);
+  clearTimeout(henDon); clearTimeout(henTT);
   let m;
   if ((m = h.match(/^#\/don\/(WEB\d+)\/(\d{9,11})$/i))) { dongHopNgam(); window.scrollTo(0, 0); document.title = 'Đơn hàng – CUA Aquarium'; veDon(m[1].toUpperCase(), m[2]); return; }
   if (h === '#/tra-don') { dongHopNgam(); window.scrollTo(0, 0); veTraDon(); return; }
+  if (h === '#/thanh-toan') { dongHopNgam(); window.scrollTo(0, 0); document.title = 'Thanh toán – CUA Aquarium'; veTrangTT(); return; }
+  if ((m = h.match(/^#\/tt\/(TT\d{8})\/(\d{9,11})$/i))) { dongHopNgam(); window.scrollTo(0, 0); document.title = 'Thanh toán – CUA Aquarium'; veTT(m[1].toUpperCase(), m[2]); return; }
   if ((m = h.match(/^#\/chinh-sach\/([a-z-]+)$/))) { dongHopNgam(); window.scrollTo(0, 0); veChinhSach(m[1]); return; }
   if ((m = h.match(/^#\/sp\/([^/]+)(?:\/([^/]+))?$/))) {
     dongHopNgam();
