@@ -724,7 +724,7 @@ function vePhanLoai() {
   $('ct-ton').innerHTML = b ? `<span class="the-nho${b.con ? '' : ' het'}">${b.con ? '● Còn hàng' : 'Tạm hết hàng'}</span>` : (x.con ? '' : '<span class="the-nho het">Tạm hết hàng</span>');
   $('ct-ma').innerHTML = b ? `Mã: <b>${esc(b.ma)}</b>` : '';
   const bh = baoHanhCua(b || x.bt[0]), oBh = $('ct-bh');
-  if (oBh) { oBh.style.display = bh ? '' : 'none'; oBh.innerHTML = bh ? `🔁 ${esc(bh)} · <a href="#/chinh-sach/bao-hanh" style="color:var(--nuoc);font-weight:700">Chính sách bảo hành</a>` : ''; }
+  if (oBh) { oBh.style.display = ''; oBh.innerHTML = (bh ? `<div>${esc(bh)}</div>` : '') + `<div>Bảo hành vận chuyển · <a href="#/chinh-sach/bao-hanh" style="color:var(--nuoc);font-weight:700">Chính sách bảo hành</a></div>`; }
   $('ct-pl').innerHTML = x.bt.length > 1 ? `<div class="pl"><div class="nhan">Phân loại</div><div class="pl-ds">${x.bt.map(v => {
     const a = anhBienThe(v);
     return `<button class="${v.id === CT.chon ? 'on' : ''}${v.con ? '' : ' het'}" onclick="ctChon('${esc(v.id)}')" title="${esc(v.ten)}${v.con ? '' : ' (tạm hết)'}">${a ? `<img src="${esc(a.t)}" alt="" loading="lazy">` : ''}<span>${esc(v.tt || v.ten)}${v.con ? '' : ' · hết'}</span></button>`;
@@ -853,7 +853,9 @@ const CS = {
     <p>Bạn cần <b>quay video liên tục, không cắt, đủ 6 mặt thùng hàng</b> trước khi mở và trong suốt lúc mở. Video là căn cứ duy nhất để shop giải quyết đổi trả, hoàn tiền — <b>không có video, shop không giải quyết</b>. Kiện hàng bị móp, rách hoặc ướt bất thường, vui lòng chụp ảnh và báo shop ngay.</p>`],
   'bao-hanh': ['Chính sách bảo hành', `
     <h2>Thời hạn đổi trả, bảo hành</h2>
-    <p>Mỗi sản phẩm có thời hạn đổi trả / bảo hành riêng, <b>ghi ngay trên trang sản phẩm</b> (dòng 🔁). Sản phẩm không ghi thời hạn: liên hệ shop để được hỗ trợ.</p>
+    <p>Mỗi sản phẩm có thời hạn đổi trả / bảo hành riêng, <b>ghi ngay trên trang sản phẩm</b>, bên dưới nút Mua. Sản phẩm không ghi thời hạn: liên hệ shop để được hỗ trợ.</p>
+    <h2>Bảo hành vận chuyển</h2>
+    <p>Tất cả sản phẩm đều được bảo hành vận chuyển: hàng bị bể, vỡ, móp méo, hư hỏng trong quá trình giao, shop đổi hàng mới hoặc hoàn tiền. Bạn cần có video quay liên tục, đủ 6 mặt thùng hàng trước và trong lúc mở, và báo shop ngay khi nhận hàng.</p>
     <h2>Trường hợp được đổi trả</h2>
     <ul>
       <li>Sản phẩm lỗi do nhà sản xuất, hư hỏng trong quá trình vận chuyển.</li>
