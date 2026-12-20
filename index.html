@@ -758,7 +758,17 @@ function veTrangTT() {
 }
 function chonTT() { cachTra = 'ck'; }
 // Khung QR thanh toán (dùng chung cho trang thanh toán và trang #/tt/...)
-function khungQR(qr, ma, soTien) {
+// Khung QR thanh toán. anh = ảnh QR KiotViet (data:image/png) — chỉ QR này mới được hệ thống tự nhận tiền.
+const qrAnhMa = new Map();
+function khungQR(qr, ma, soTien, anh) {
+  if (anh) {
+    qrAnhMa.set(ma, anh);
+    return `<div class="qr" style="margin-top:12px"><img src="${esc(anh)}" alt="Mã QR thanh toán">
+    <button type="button" class="nut-chinh luu-qr" onclick="luuQR('${esc(ma)}',${soTien})">⬇ Lưu ảnh QR</button>
+    <div class="ghichu chi-dt">Đang dùng điện thoại? Bấm <b>Lưu ảnh QR</b> → mở app ngân hàng → <b>Quét QR</b> → chọn ảnh vừa lưu.</div>
+    <div class="dl"><span>Số tiền</span><b>${fmt(soTien)}</b><span>Mã đơn</span><b>${esc(ma)}</b></div>
+    <div class="ghichu" style="margin-top:10px"><b>Vui lòng quét đúng mã QR này</b> (không chuyển khoản tay vào số tài khoản) để hệ thống tự xác nhận.<br>Hệ thống sẽ tự xác nhận đơn khi quý khách thanh toán thành công.<br>Mã thanh toán có hiệu lực trong 30 phút.</div></div>`;
+  }
   if (!qr) return '';
   const src = `https://img.vietqr.io/image/${encodeURIComponent(qr.nganHang)}-${encodeURIComponent(qr.stk)}-compact2.png?amount=${soTien}&addInfo=${encodeURIComponent(ma)}${qr.tenChu ? `&accountName=${encodeURIComponent(qr.tenChu)}` : ''}`;
   setTimeout(() => taiTruocQR(ma, soTien).catch(() => {}), 0);
@@ -766,11 +776,11 @@ function khungQR(qr, ma, soTien) {
     <button type="button" class="nut-chinh luu-qr" onclick="luuQR('${esc(ma)}',${soTien})">⬇ Lưu ảnh QR</button>
     <div class="ghichu chi-dt">Đang dùng điện thoại? Bấm <b>Lưu ảnh QR</b> → mở app ngân hàng → <b>Quét QR</b> → chọn ảnh vừa lưu.</div>
     <div class="dl"><span>Số tiền</span><b>${fmt(soTien)}</b><span>Nội dung</span><b>${esc(ma)} <button type="button" class="chep" onclick="chep('${esc(ma)}')">Chép</button></b><span>Số TK</span><b>${esc(qr.stk)} <button type="button" class="chep" onclick="chep('${esc(qr.stk)}')">Chép</button></b>${qr.tenChu ? `<span>Chủ TK</span><b>${esc(qr.tenChu)}</b>` : ''}</div>
-    <div class="ghichu" style="margin-top:10px">Hệ thống sẽ tự xác nhận đơn khi quý khách thanh toán thành công.<br>Mã thanh toán có hiệu lực trong 30 phút.</div></div>`;
+    <div class="ghichu" style="margin-top:10px">Shop xác nhận đơn ngay khi nhận được tiền.</div></div>`;
 }
 // Lưu ảnh QR vào máy: worker trả ảnh (img.vietqr.io không cho đọc trực tiếp), đổi sang PNG để app ngân hàng quét được
 const qrNho = new Map();
-function taiTruocQR(ma, tien) { const k = ma + '|' + tien; if (!qrNho.has(k)) qrNho.set(k, qrPng(ma, tien).catch(e => { qrNho.delete(k); throw e; })); return qrNho.get(k); }
+function taiTruocQR(ma, tien) { const k = ma + '|' + tien; if (!qrNho.has(k)) qrNho.set(k, (qrAnhMa.has(ma) ? fetch(qrAnhMa.get(ma)).then(r => r.blob()) : qrPng(ma, tien)).catch(e => { qrNho.delete(k); throw e; })); return qrNho.get(k); }
 async function qrPng(ma, tien) {
   const r = await fetch(`${API}/qr-anh?ma=${encodeURIComponent(ma)}&tien=${tien}`); if (!r.ok) throw new Error('qr');
   const b = await r.blob(); if (/png|jpe?g/.test(b.type)) return b;
@@ -825,7 +835,7 @@ function veTT(ma, sdt) {
       ${j.diaChi ? `<div class="ghichu" style="margin:6px 0 12px">📍 ${esc(j.ten || '')} · ${esc(j.diaChi)}</div>` : ''}
       <button class="nut-chinh cho" disabled>Chờ thanh toán</button>
       <div class="ghichu" id="tt-da" style="margin-top:8px"></div>
-      ${khungQR(j.qr, ma, j.tongTT - (j.daTT || 0))}`;
+      ${khungQR(j.qr, ma, j.tongTT - (j.daTT || 0), j.qrAnh)}`;
   });
 }
 // Nhà xe / hồ kính / chưa tính được phí: không tạo đơn — chép thông tin đơn rồi mở Zalo shop
@@ -869,7 +879,7 @@ async function guiDon(e) {
     // Khóa form, nút thành "Chờ thanh toán" (xám), hiện QR ngay bên dưới
     $('f-dat').querySelectorAll('input,button[type=button]').forEach(x => { if (!x.closest('.qr')) x.disabled = true; });
     nutCho(nut);
-    $('f-qr').innerHTML = `<div class="ghichu" id="tt-da" style="margin-top:8px"></div>` + khungQR(j.qr, j.ma, j.tongTT);
+    $('f-qr').innerHTML = `<div class="ghichu" id="tt-da" style="margin-top:8px"></div>` + khungQR(j.qr, j.ma, j.tongTT, j.qrAnh);
     $('f-qr').scrollIntoView({ behavior: 'smooth', block: 'start' });
     history.replaceState(null, '', `#/tt/${j.ma}/${sdt}`);
     henTT = setTimeout(() => hoiTT(j.ma, sdt), 8000);
