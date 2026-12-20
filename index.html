@@ -175,6 +175,13 @@ img{max-width:100%;display:block}
 .camket-tt label{display:flex;gap:8px;align-items:center;font-weight:700;margin-top:6px;cursor:pointer}
 .camket-tt input{width:18px;height:18px;flex:none;accent-color:var(--xanh)}
 .nut-chinh.cho,.nut-chinh.cho:disabled{background:#9CA3AF}
+.zalo-hd{background:#EFF6FF;border:2px solid #3B82F6;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px;line-height:1.5}
+.zalo-hd b.t{display:block;font-size:16.5px;margin-bottom:4px;color:#1E3A8A}
+.zalo-hd ol{margin:4px 0 10px;padding-left:22px}
+.zalo-hd ol li{margin:4px 0}
+.zalo-hd .zalo-mo{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#0068FF}
+.zalo-hd details{margin-top:10px;font-size:13px;color:var(--chu2)}
+.zalo-hd textarea{width:100%;height:120px;margin:8px 0;border:1px solid var(--vien);border-radius:10px;padding:8px;font:inherit;font-size:13px}
 .tt-ck{background:#ECFDF5;border:1px solid #A7F3D0;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
 .tt-ck b{display:block;font-size:14.5px;margin-bottom:2px}
 .cs-khung{max-width:820px;margin:0 auto;padding:22px 16px 36px}
@@ -556,7 +563,7 @@ function capNhatTong() {
   const tt = $('f-tongtt'); if (tt) tt.textContent = fmt(tien + (c?.phi || 0));
 }
 const KHOI_XE = (n) => hopLienHe('Sản phẩm hàng tươi sống cần giao trong ngày, quý khách liên hệ chọn nhà xe', 'Bấm <b>Gửi đơn hàng - Chọn nhà xe</b> bên dưới, thông tin đơn được gửi qua Zalo để shop chọn nhà xe gần bạn và báo phí.', n, false);
-const KHOI_HO = () => hopLienHe('Hồ kính, chân hồ cần xe phù hợp', 'Bấm <b>Gửi đơn hàng qua Zalo</b> bên dưới, shop sẽ báo phí giao cho bạn.', 0, false);
+const KHOI_HO = () => hopLienHe('Hồ kính trên 60cm, chân hồ cần xe phù hợp', 'Bấm <b>Gửi đơn hàng qua Zalo</b> bên dưới, shop sẽ báo phí giao cho bạn.', 0, false);
 const KHOI_NGOAI = (n, them) => hopLienHe('Hàng tươi sống cần giao trong ngày, địa chỉ quý khách nằm ngoài khu vực giao hàng', them, n);
 function veGiao() {
   const o = $('f-giao'); if (!o) return;
@@ -564,7 +571,7 @@ function veGiao() {
   giaoHienTai = null; shipDs = null; shipThuCong = false; shipXemHet = false; const lan = ++shipLan;
   datNut('tt'); capNhatTong();
   if (!k) { o.innerHTML = ''; return; }
-  const v = k.x[2], song = gioGiaoRieng(), coHo = gio.some(x => LA_HO(DS.find(s => s.id === x.id)));
+  const v = k.x[2], song = gioGiaoRieng(), coHo = gio.some(x => HO_LON(DS.find(s => s.id === x.id)));
   const dung = (html, cd) => { o.innerHTML = html; datNut(cd); capNhatTong(); };
   if (song.length && v === 0) return dung(KHOI_NGOAI(song.length, 'Cá, tép, ốc, cây, hồ kính, chân hồ chỉ giao trong bán kính khoảng 500km từ TP.HCM (không gửi ra đảo). Bạn vẫn đặt được phụ kiện.'), 'khoa');
   if (song.length && v === 2) return dung(KHOI_XE(song.length), 'xe');
@@ -750,13 +757,17 @@ function guiZalo(ten, sdt, diaChi, ghiChu) {
   const dong = gio.map(x => ({ ...x, s: DS.find(s => s.id === x.id) })).filter(x => x.s);
   const txt = [`ĐƠN HÀNG TỪ WEB — ${nutCheDo === 'xe' ? 'nhờ shop chọn nhà xe' : 'nhờ shop báo phí giao'}`, `Tên: ${ten}`, `SĐT: ${sdt}`, `Địa chỉ: ${diaChi}`, 'Sản phẩm:',
     ...dong.map(x => `- ${x.s.ten} × ${x.sl} = ${fmt(x.s.gia * x.sl)}`), `Tiền hàng: ${fmt(tongGio())}`, ghiChu ? `Ghi chú: ${ghiChu}` : ''].filter(Boolean).join('\n');
+  window.__donZalo = txt;
   navigator.clipboard?.writeText(txt).catch(() => {});
-  window.open('https://zalo.me/0707519198', '_blank', 'noopener');
   try { localStorage.setItem('cua_khach', JSON.stringify({ ten, sdt, dc: $('f-dc').value.trim(), maXa: parseInt($('f-xa').value) || 0 })); } catch(e) {}
-  $('f-qr').innerHTML = `<div class="giao ok" style="margin-top:12px"><b class="t">✅ Đã chép thông tin đơn hàng</b>Mở Zalo shop, <b>dán vào ô chat và gửi</b>. Shop sẽ ${nutCheDo === 'xe' ? 'chọn nhà xe gần bạn và ' : ''}báo phí, sau đó gửi mã thanh toán.
-    <textarea readonly style="width:100%;height:120px;margin-top:8px;border:1px solid var(--vien);border-radius:10px;padding:8px;font:inherit;font-size:13px">${esc(txt)}</textarea>
-    <div class="lien-he"><button type="button" class="nut-phu" onclick="chep(this.parentNode.previousElementSibling.value)">Chép lại</button><a class="nut-phu" href="https://zalo.me/0707519198" target="_blank" rel="noopener">💬 Mở Zalo shop</a></div></div>`;
+  $('f-qr').innerHTML = `<div class="zalo-hd">
+    <b class="t">✅ Đã chép sẵn thông tin đơn hàng</b>
+    <ol><li>Bấm nút <b>Mở Zalo shop</b> bên dưới</li><li><b>Giữ ngón tay</b> vào ô nhập tin nhắn → chọn <b>Dán</b></li><li>Bấm <b>Gửi</b> — shop ${nutCheDo === 'xe' ? 'chọn nhà xe gần bạn và ' : ''}báo phí, rồi gửi mã thanh toán</li></ol>
+    <a class="nut-chinh zalo-mo" href="https://zalo.me/0707519198" target="_blank" rel="noopener" onclick="chepDonZalo()">💬 Mở Zalo shop</a>
+    <details><summary>Không dán được? Xem nội dung để chép tay</summary><textarea readonly>${esc(txt)}</textarea><button type="button" class="nut-phu" onclick="chepDonZalo(true)">Chép lại</button></details></div>`;
+  $('f-qr').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
+function chepDonZalo(bao) { const t = window.__donZalo || ''; navigator.clipboard?.writeText(t).then(() => { if (bao) toast('Đã chép thông tin đơn hàng'); }).catch(() => {}); }
 async function guiDon(e) {
   e.preventDefault();
   if (nutCheDo === 'khoa') return;
@@ -988,6 +999,9 @@ function vePhapLy() {
 const LA_HANG_SONG = (s) => !!s && ((s.n1 === 'Cá, Tép, Ốc & Chăm sóc' && ['Cá cảnh', 'Tép, Tôm cảnh', 'Ốc'].includes(s.n2)) || (s.n1 === 'Cây thủy sinh & Chăm sóc' && s.n2 === 'Cây thủy sinh'));
 // Hồ kính, chân hồ: cồng kềnh, dễ vỡ — giao như hàng sống (hỏa tốc / nhà xe trong 500km), nhưng không cần thùng xốp
 const LA_HO = (s) => !!s && s.n1 === 'Hồ kính & Chân Hồ';
+// Hồ kính dài <= 60cm giao hỏa tốc được; hồ lớn hơn và chân hồ thì khách liên hệ (khớp worker webDaiHo)
+const daiHo = (ten) => { const t = String(ten || '').replace(/,/g, '.'); const m = t.match(/(\d+(?:\.\d+)?)\s*[x×X]\s*\d/); if (m) return +m[1]; const c = t.match(/(\d+(?:\.\d+)?)\s*cm/i); return c ? +c[1] : 999; };
+const HO_LON = (s) => LA_HO(s) && !(s.n2 === 'Hồ kính' && daiHo(s.ten) <= 60);
 const GIAO_RIENG = (s) => LA_HANG_SONG(s) || LA_HO(s);
 function baoHanhCua(s) { if (!s) return ''; if (s.bh) return s.bh; return LA_HANG_SONG(s) ? 'Hàng sống: bảo hành hao hụt khi nhận — hoàn tiền hoặc gửi bù' : ''; }
 
