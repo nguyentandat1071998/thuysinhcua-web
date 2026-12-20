@@ -205,6 +205,9 @@ img{max-width:100%;display:block}
 .phap-ly{opacity:.75;font-size:12.5px;margin-top:6px;line-height:1.5}
 .qr{background:var(--nen);border:1px solid var(--vien);border-radius:14px;padding:14px;text-align:center}
 .qr img{width:240px;max-width:100%;margin:0 auto;border-radius:10px;background:#fff}
+.qr .luu-qr{display:block;width:240px;max-width:100%;margin:10px auto 0;height:44px;font-size:15px}
+.qr .chi-dt{display:none;margin-top:6px}
+@media (hover:none){.qr .chi-dt{display:block}}
 .qr .dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;text-align:left;font-size:14px;margin-top:10px}
 .qr .dl span{color:var(--chu2)}
 .chep{border:0;background:none;color:var(--nuoc);font-weight:700;font-size:13px;padding:0 0 0 6px}
@@ -758,9 +761,36 @@ function chonTT() { cachTra = 'ck'; }
 function khungQR(qr, ma, soTien) {
   if (!qr) return '';
   const src = `https://img.vietqr.io/image/${encodeURIComponent(qr.nganHang)}-${encodeURIComponent(qr.stk)}-compact2.png?amount=${soTien}&addInfo=${encodeURIComponent(ma)}${qr.tenChu ? `&accountName=${encodeURIComponent(qr.tenChu)}` : ''}`;
+  setTimeout(() => taiTruocQR(ma, soTien).catch(() => {}), 0);
   return `<div class="qr" style="margin-top:12px"><img src="${src}" alt="Mã QR chuyển khoản">
+    <button type="button" class="nut-chinh luu-qr" onclick="luuQR('${esc(ma)}',${soTien})">⬇ Lưu ảnh QR</button>
+    <div class="ghichu chi-dt">Đang dùng điện thoại? Bấm <b>Lưu ảnh QR</b> → mở app ngân hàng → <b>Quét QR</b> → chọn ảnh vừa lưu.</div>
     <div class="dl"><span>Số tiền</span><b>${fmt(soTien)}</b><span>Nội dung</span><b>${esc(ma)} <button type="button" class="chep" onclick="chep('${esc(ma)}')">Chép</button></b><span>Số TK</span><b>${esc(qr.stk)} <button type="button" class="chep" onclick="chep('${esc(qr.stk)}')">Chép</button></b>${qr.tenChu ? `<span>Chủ TK</span><b>${esc(qr.tenChu)}</b>` : ''}</div>
     <div class="ghichu" style="margin-top:10px">Hệ thống sẽ tự xác nhận đơn khi quý khách thanh toán thành công.<br>Mã thanh toán có hiệu lực trong 30 phút.</div></div>`;
+}
+// Lưu ảnh QR vào máy: worker trả ảnh (img.vietqr.io không cho đọc trực tiếp), đổi sang PNG để app ngân hàng quét được
+const qrNho = new Map();
+function taiTruocQR(ma, tien) { const k = ma + '|' + tien; if (!qrNho.has(k)) qrNho.set(k, qrPng(ma, tien).catch(e => { qrNho.delete(k); throw e; })); return qrNho.get(k); }
+async function qrPng(ma, tien) {
+  const r = await fetch(`${API}/qr-anh?ma=${encodeURIComponent(ma)}&tien=${tien}`); if (!r.ok) throw new Error('qr');
+  const b = await r.blob(); if (/png|jpe?g/.test(b.type)) return b;
+  const u = URL.createObjectURL(new Blob([await b.text()], { type: 'image/svg+xml' }));
+  try {
+    const img = new Image(); await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = u; });
+    const sc = 3, w = img.naturalWidth || 540, h = img.naturalHeight || 640, c = document.createElement('canvas'); c.width = w * sc; c.height = h * sc;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise((ok, no) => c.toBlob(bl => bl ? ok(bl) : no(new Error('png')), 'image/png'));
+  } finally { URL.revokeObjectURL(u); }
+}
+async function luuQR(ma, tien) {
+  const ten = `QR-${ma}.png`;
+  try {
+    const f = new File([await taiTruocQR(ma, tien)], ten, { type: 'image/png' });
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch(e) { if (e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = ten; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    toast('Đã lưu ảnh QR — mở app ngân hàng, chọn Quét QR → chọn ảnh');
+  } catch(e) { toast('Chưa lưu được — giữ ngón tay vào ảnh QR để lưu'); }
 }
 let henTT = null;
 function nutCho(n) { if (!n) return; n.dataset.cho = '1'; n.textContent = 'Chờ thanh toán'; n.disabled = true; n.classList.add('cho'); }
