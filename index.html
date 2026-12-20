@@ -169,8 +169,10 @@ img{max-width:100%;display:block}
 .cho-phi b.t{display:block;font-size:15px;margin-bottom:4px}
 .dong-phi{display:flex;gap:8px;font-size:14px;padding:4px 0}
 .dong-phi span:first-child{flex:1;color:var(--chu2)}
-.dong-tt{display:flex;gap:8px;font-size:13.5px;padding:5px 0;border-bottom:1px dashed var(--vien)}
-.dong-tt span:first-child{flex:1}
+.dong-tt{display:flex;gap:10px;align-items:center;font-size:13.5px;padding:8px 0;border-bottom:1px dashed var(--vien)}
+.dong-tt .ten{flex:1;min-width:0;line-height:1.4}
+.dong-tt .gia{white-space:nowrap;font-weight:700}
+.dong-tt img,.dong-tt .o{width:52px;height:52px;flex:none;border-radius:10px;object-fit:cover;background:var(--xanhnhat)}
 .camket-tt{background:#FFFBEB;border:1px solid #FCD34D;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:0 0 12px;line-height:1.5}
 .camket-tt label{display:flex;gap:8px;align-items:center;font-weight:700;margin-top:6px;cursor:pointer}
 .camket-tt input{width:18px;height:18px;flex:none;accent-color:var(--xanh)}
@@ -671,7 +673,8 @@ function chonTinh(maXaChon) {
 }
 // ===== Trang thanh toán (#/thanh-toan) — trang riêng, không còn là cửa sổ nổi =====
 function veDatHang() { if (location.hash === '#/thanh-toan') dinhTuyen(); else location.hash = '#/thanh-toan'; }
-const dongSPTT = () => gio.map(x => ({ ...x, s: DS.find(s => s.id === x.id) })).filter(x => x.s).map(x => `<div class="dong-tt"><span>${esc(x.s.ten)} <b>× ${x.sl}</b></span><span>${fmt(x.s.gia * x.sl)}</span></div>`).join('');
+const dongTT = (ten, sl, gia, a) => `<div class="dong-tt">${a ? `<img src="${anh(a, 160)}" alt="" loading="lazy">` : '<div class="o"></div>'}<span class="ten">${esc(ten)} <b>× ${sl}</b></span><span class="gia">${fmt(gia * sl)}</span></div>`;
+const dongSPTT = () => gio.map(x => ({ ...x, s: DS.find(s => s.id === x.id) })).filter(x => x.s).map(x => dongTT(x.s.ten, x.sl, x.s.gia, x.s.anh)).join('');
 function veTrangTT() {
   const el = $('trang');
   if (!gio.length) { el.innerHTML = `<div class="khung"><div class="khung-tra"><div class="trangthai">Giỏ hàng đang trống.<br><br><a class="nut-phu" href="/">Tiếp tục mua sắm</a></div></div></div>`; return; }
@@ -742,7 +745,7 @@ function veTT(ma, sdt) {
     const k = $('tt-khung'); if (!k) return;
     if (!j.conHan) { k.innerHTML = `<div class="trangthai">Phiên thanh toán này đã hết hạn.<br>Nếu bạn đã chuyển khoản, vui lòng nhắn <a href="https://zalo.me/0707519198" style="color:var(--nuoc);font-weight:700">Zalo shop</a> kèm nội dung ${esc(ma)}.<br><br><a class="nut-phu" href="#/thanh-toan">Đặt lại</a></div>`; return; }
     k.innerHTML = `<h2 style="margin:0 0 12px;font-size:20px">Thanh toán</h2>
-      ${(j.items || []).map(x => `<div class="dong-tt"><span>${esc(x.ten)} <b>× ${x.sl}</b></span><span>${fmt(x.gia * x.sl)}</span></div>`).join('')}
+      ${(j.items || []).map(x => dongTT(x.ten, x.sl, x.gia, (DS.find(s => s.id === x.id) || DS.find(s => s.ten === x.ten))?.anh)).join('')}
       <div class="dong-phi"><span>Tiền hàng</span><span>${fmt(j.tong)}</span></div>
       ${(j.phi || []).map(([t, v]) => `<div class="dong-phi"><span>${esc(t)}</span><span>${v ? fmt(v) : 'Miễn phí'}</span></div>`).join('')}
       <div class="tong"><span>Tổng thanh toán</span><span>${fmt(j.tongTT)}</span></div>
