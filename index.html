@@ -173,6 +173,13 @@ img{max-width:100%;display:block}
 .dong-tt .ten{flex:1;min-width:0;line-height:1.4}
 .dong-tt .gia{white-space:nowrap;font-weight:700}
 .dong-tt img,.dong-tt .o{width:52px;height:52px;flex:none;border-radius:10px;object-fit:cover;background:var(--xanhnhat)}
+.dong-tt .canh{color:var(--do);font-size:12.5px;font-weight:600}
+.dong-tt .sua{display:flex;align-items:center;gap:10px;margin-top:6px}
+.sl.sl-nho{height:32px;border-radius:9px;width:max-content}
+.sl.sl-nho button{width:32px;font-size:16px}
+.sl.sl-nho input{width:40px}
+.dong-tt .bo{border:0;background:none;color:var(--chu2);font-size:13px;text-decoration:underline;padding:4px}
+.dong-tt button:disabled,.dong-tt input:disabled{opacity:.5}
 .camket-tt{background:#FFFBEB;border:1px solid #FCD34D;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:0 0 12px;line-height:1.5}
 .camket-tt label{display:flex;gap:8px;align-items:center;font-weight:700;margin-top:6px;cursor:pointer}
 .camket-tt input{width:18px;height:18px;flex:none;accent-color:var(--xanh)}
@@ -687,7 +694,27 @@ function anhMa(id) {
   return s?.anh ? anh(s.anh, 160) : '';
 }
 const dongTT = (ten, sl, gia, u) => `<div class="dong-tt">${u ? `<img src="${u}" alt="" loading="lazy" onerror="this.outerHTML='<div class=o></div>'">` : '<div class="o"></div>'}<span class="ten">${esc(ten)} <b>× ${sl}</b></span><span class="gia">${fmt(gia * sl)}</span></div>`;
-const dongSPTT = () => gio.map(x => ({ ...x, s: DS.find(s => s.id === x.id) })).filter(x => x.s).map(x => { const t = tonMa(x.id); return dongTT(x.s.ten + (t <= 0 ? ' — TẠM HẾT HÀNG' : x.sl > t ? ` — chỉ còn ${t}` : ''), x.sl, x.s.gia, anhMa(x.id)); }).join('');
+// Dòng sản phẩm ở trang thanh toán: sửa số lượng / bỏ ngay tại chỗ
+const dongSPTT = () => gio.map(x => ({ ...x, s: DS.find(s => s.id === x.id) })).filter(x => x.s).map(x => {
+  const t = tonMa(x.id), u = anhMa(x.id), id = esc(x.id);
+  const canh = t <= 0 ? '<div class="canh">Tạm hết hàng — bấm Bỏ</div>' : x.sl > t ? `<div class="canh">Chỉ còn ${t} sản phẩm</div>` : '';
+  return `<div class="dong-tt">${u ? `<img src="${u}" alt="" loading="lazy" onerror="this.outerHTML='<div class=o></div>'">` : '<div class="o"></div>'}
+    <div class="ten">${esc(x.s.ten)}${canh}
+      <div class="sua"><div class="sl sl-nho"><button type="button" onclick="doiSLTT('${id}',${x.sl - 1})" aria-label="Bớt">−</button><input value="${x.sl}" inputmode="numeric" aria-label="Số lượng" onchange="doiSLTT('${id}',parseInt(this.value)||0)"><button type="button" onclick="doiSLTT('${id}',${x.sl + 1})" aria-label="Thêm">+</button></div>
+      <button type="button" class="bo" onclick="doiSLTT('${id}',0)">Bỏ</button></div></div>
+    <span class="gia">${fmt(x.s.gia * x.sl)}</span></div>`;
+}).join('');
+function doiSLTT(id, sl) {
+  sl = Math.max(0, Math.min(99, sl | 0));
+  const i = gio.findIndex(x => x.id === id); if (i < 0) return;
+  const toiDa = tonMa(id);
+  if (sl > 0 && sl > toiDa) { if (!toiDa) { toast('Sản phẩm này tạm hết hàng — bấm Bỏ để xoá'); return; } if (sl > gio[i].sl) toast(`Chỉ còn ${toiDa} sản phẩm`); sl = Math.min(sl, toiDa); }
+  if (!sl) gio.splice(i, 1); else gio[i].sl = sl;
+  luuGio();
+  if (!gio.length) { veTrangTT(); return; }
+  const o = $('f-sp'); if (o) o.innerHTML = dongSPTT();
+  veGiao();   // tiền hàng, cân nặng đổi -> tính lại phí ship
+}
 // Món trong giỏ vượt tồn -> câu báo lỗi (rỗng = ổn)
 function loiTonGio() { const l = gio.map(x => ({ x, s: DS.find(s => s.id === x.id), t: tonMa(x.id) })).filter(o => o.s && o.x.sl > o.t); return l.length ? l.map(o => o.t > 0 ? `${o.s.ten}: chỉ còn ${o.t} sản phẩm` : `${o.s.ten}: tạm hết hàng`).join(' · ') + ' — vui lòng sửa lại giỏ hàng' : ''; }
 function veTrangTT() {
