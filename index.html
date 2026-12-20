@@ -499,12 +499,18 @@ $('o-tim').addEventListener('input', (e) => {
 });
 
 // ===== Giỏ hàng =====
+// Số tồn của 1 mã (bản dữ liệu cũ chưa có ton thì coi còn hàng = 99)
+function tonMa(id) { const s = DS.find(x => x.id === id); if (!s) return 0; return Number.isFinite(s.ton) ? s.ton : (s.con ? 99 : 0); }
 function themGio(id, sl = 1, bao) {
-  const s = DS.find(x => x.id === id); if (!s || !s.con) return;
-  const co = gio.find(x => x.id === id);
-  if (co) co.sl = Math.min(99, co.sl + sl); else gio.push({ id, sl: Math.min(99, sl) });
+  const s = DS.find(x => x.id === id); if (!s || !s.con) return false;
+  const toiDa = Math.min(99, tonMa(id)), co = gio.find(x => x.id === id), dang = co ? co.sl : 0;
+  if (dang >= toiDa) { toast(`Chỉ còn ${toiDa} sản phẩm — giỏ hàng đã có đủ`); return false; }
+  const moi = Math.min(toiDa, dang + sl);
+  if (co) co.sl = moi; else gio.push({ id, sl: moi });
   luuGio();
-  if (bao) toast('Đã thêm vào giỏ: ' + s.ten);
+  if (moi < dang + sl) toast(`Chỉ còn ${toiDa} sản phẩm — đã thêm tối đa`);
+  else if (bao) toast('Đã thêm vào giỏ: ' + s.ten);
+  return true;
 }
 function moHop(html) { $('hop').innerHTML = html; $('mo').classList.add('hien'); document.body.style.overflow = 'hidden'; }
 let truocGio = '';
@@ -519,7 +525,7 @@ function veGio() {
     ${dong.length ? dong.map(x => `<div class="giohang-dong">
       ${anhMa(x.id) ? `<img src="${anhMa(x.id)}" alt="">` : '<div class="o"></div>'}
       <div class="t"><div>${esc(x.s.ten)}</div><div style="color:var(--do);font-weight:700;font-size:14px">${fmt(x.s.gia)}</div>
-        ${x.s.con ? '' : '<div style="color:var(--vang);font-size:12.5px">Tạm hết hàng — shop sẽ báo khi gọi xác nhận</div>'}
+        ${tonMa(x.id) <= 0 ? '<div style="color:var(--do);font-size:12.5px;font-weight:600">Tạm hết hàng — bấm Bỏ để tiếp tục đặt</div>' : x.sl > tonMa(x.id) ? `<div style="color:var(--do);font-size:12.5px;font-weight:600">Chỉ còn ${tonMa(x.id)} sản phẩm</div>` : ''}
         <button class="xoa" onclick="doiSL('${esc(x.id)}',0)">Bỏ</button></div>
       <div class="sl" style="height:38px"><button onclick="doiSL('${esc(x.id)}',${x.sl - 1})">−</button><input value="${x.sl}" inputmode="numeric" onchange="doiSL('${esc(x.id)}',parseInt(this.value)||0)"><button onclick="doiSL('${esc(x.id)}',${x.sl + 1})">+</button></div>
     </div>`).join('') + `
@@ -531,6 +537,7 @@ function veGio() {
 }
 function doiSL(id, sl) {
   sl = Math.max(0, Math.min(99, sl | 0));
+  const toiDa = tonMa(id); if (sl > toiDa) { if (!toiDa) { toast('Sản phẩm này tạm hết hàng — bấm Bỏ để xoá khỏi giỏ'); return; } sl = toiDa; toast(`Chỉ còn ${toiDa} sản phẩm`); }
   const i = gio.findIndex(x => x.id === id); if (i < 0) return;
   if (!sl) gio.splice(i, 1); else gio[i].sl = sl;
   luuGio(); veGio();
@@ -680,7 +687,9 @@ function anhMa(id) {
   return s?.anh ? anh(s.anh, 160) : '';
 }
 const dongTT = (ten, sl, gia, u) => `<div class="dong-tt">${u ? `<img src="${u}" alt="" loading="lazy" onerror="this.outerHTML='<div class=o></div>'">` : '<div class="o"></div>'}<span class="ten">${esc(ten)} <b>× ${sl}</b></span><span class="gia">${fmt(gia * sl)}</span></div>`;
-const dongSPTT = () => gio.map(x => ({ ...x, s: DS.find(s => s.id === x.id) })).filter(x => x.s).map(x => dongTT(x.s.ten, x.sl, x.s.gia, anhMa(x.id))).join('');
+const dongSPTT = () => gio.map(x => ({ ...x, s: DS.find(s => s.id === x.id) })).filter(x => x.s).map(x => { const t = tonMa(x.id); return dongTT(x.s.ten + (t <= 0 ? ' — TẠM HẾT HÀNG' : x.sl > t ? ` — chỉ còn ${t}` : ''), x.sl, x.s.gia, anhMa(x.id)); }).join('');
+// Món trong giỏ vượt tồn -> câu báo lỗi (rỗng = ổn)
+function loiTonGio() { const l = gio.map(x => ({ x, s: DS.find(s => s.id === x.id), t: tonMa(x.id) })).filter(o => o.s && o.x.sl > o.t); return l.length ? l.map(o => o.t > 0 ? `${o.s.ten}: chỉ còn ${o.t} sản phẩm` : `${o.s.ten}: tạm hết hàng`).join(' · ') + ' — vui lòng sửa lại giỏ hàng' : ''; }
 function veTrangTT() {
   const el = $('trang');
   if (!gio.length) { el.innerHTML = `<div class="khung"><div class="khung-tra"><div class="trangthai">Giỏ hàng đang trống.<br><br><a class="nut-phu" href="/">Tiếp tục mua sắm</a></div></div></div>`; return; }
@@ -724,7 +733,7 @@ function khungQR(qr, ma, soTien) {
   const src = `https://img.vietqr.io/image/${encodeURIComponent(qr.nganHang)}-${encodeURIComponent(qr.stk)}-compact2.png?amount=${soTien}&addInfo=${encodeURIComponent(ma)}${qr.tenChu ? `&accountName=${encodeURIComponent(qr.tenChu)}` : ''}`;
   return `<div class="qr" style="margin-top:12px"><img src="${src}" alt="Mã QR chuyển khoản">
     <div class="dl"><span>Số tiền</span><b>${fmt(soTien)}</b><span>Nội dung</span><b>${esc(ma)} <button type="button" class="chep" onclick="chep('${esc(ma)}')">Chép</button></b><span>Số TK</span><b>${esc(qr.stk)} <button type="button" class="chep" onclick="chep('${esc(qr.stk)}')">Chép</button></b>${qr.tenChu ? `<span>Chủ TK</span><b>${esc(qr.tenChu)}</b>` : ''}</div>
-    <div class="ghichu" style="margin-top:10px">Hệ thống sẽ tự xác nhận đơn khi quý khách thanh toán thành công.</div></div>`;
+    <div class="ghichu" style="margin-top:10px">Hệ thống sẽ tự xác nhận đơn khi quý khách thanh toán thành công.<br>Mã thanh toán có hiệu lực trong 30 phút.</div></div>`;
 }
 let henTT = null;
 function nutCho(n) { if (!n) return; n.dataset.cho = '1'; n.textContent = 'Chờ thanh toán'; n.disabled = true; n.classList.add('cho'); }
@@ -739,6 +748,7 @@ async function hoiTT(ma, sdt, veLai) {
       location.hash = `#/don/${j.maDon}/${sdt}`; return;
     }
     if (veLai) veLai(j);
+    else if (!j.conHan) { const q = $('f-qr'); if (q) q.innerHTML = `<div class="giao loi" style="margin-top:12px"><b class="t">Mã thanh toán đã hết hạn (quá 30 phút)</b>Nếu bạn đã chuyển khoản, hệ thống vẫn tự tạo đơn khi tiền về — hoặc nhắn <a href="https://zalo.me/0707519198" style="font-weight:700">Zalo shop</a> kèm nội dung ${esc(ma)}. Muốn đặt lại, <a href="#/thanh-toan" onclick="setTimeout(()=>location.reload(),50)" style="font-weight:700">bấm vào đây</a>.</div>`; }
     const ghi = $('tt-da'); if (ghi) ghi.innerHTML = j.daTT > 0 ? `Shop đã nhận ${fmt(j.daTT)} — còn thiếu <b>${fmt(j.tongTT - j.daTT)}</b>` : '';
     if (j.conHan && location.hash.startsWith(`#/tt/${ma}/`)) henTT = setTimeout(() => hoiTT(ma, sdt), 8000);
   } catch(e) { if (location.hash.startsWith(`#/tt/${ma}/`)) henTT = setTimeout(() => hoiTT(ma, sdt), 15000); }
@@ -749,7 +759,7 @@ function veTT(ma, sdt) {
   el.innerHTML = `<div class="khung"><div class="khung-tra" id="tt-khung"><div class="trangthai">Đang tải...</div></div></div>`;
   hoiTT(ma, sdt, (j) => {
     const k = $('tt-khung'); if (!k) return;
-    if (!j.conHan) { k.innerHTML = `<div class="trangthai">Phiên thanh toán này đã hết hạn.<br>Nếu bạn đã chuyển khoản, vui lòng nhắn <a href="https://zalo.me/0707519198" style="color:var(--nuoc);font-weight:700">Zalo shop</a> kèm nội dung ${esc(ma)}.<br><br><a class="nut-phu" href="#/thanh-toan">Đặt lại</a></div>`; return; }
+    if (!j.conHan) { k.innerHTML = `<div class="trangthai">Mã thanh toán này đã hết hạn (quá 30 phút).<br>Nếu bạn đã chuyển khoản, hệ thống vẫn tự tạo đơn khi tiền về, hoặc nhắn <a href="https://zalo.me/0707519198" style="color:var(--nuoc);font-weight:700">Zalo shop</a> kèm nội dung ${esc(ma)}.<br><br><a class="nut-phu" href="#/thanh-toan">Đặt lại</a></div>`; return; }
     k.innerHTML = `<h2 style="margin:0 0 12px;font-size:20px">Thanh toán</h2>
       ${(j.items || []).map(x => dongTT(x.ten, x.sl, x.gia, anhMa(x.id || DS.find(s => s.ten === x.ten)?.id))).join('')}
       <div class="dong-phi"><span>Tiền hàng</span><span>${fmt(j.tong)}</span></div>
@@ -788,6 +798,7 @@ async function guiDon(e) {
   if (!k) { loi.textContent = 'Chọn tỉnh / thành và phường / xã'; return; }
   if (dc.length < 3) { loi.textContent = 'Nhập số nhà, tên đường'; return; }
   if (!$('f-video').checked) { loi.textContent = 'Vui lòng tick "Tôi xác nhận" quay video khi nhận hàng'; return; }
+  { const lt = loiTonGio(); if (lt) { loi.innerHTML = esc(lt) + ' <a href="#/gio" style="color:var(--nuoc);font-weight:700">Sửa giỏ hàng</a>'; return; } }
   const diaChi = `${dc}, ${k.x[1]}, ${k.p.t}`;
   if (nutCheDo === 'xe' || nutCheDo === 'zalo') return guiZalo(ten, sdt, diaChi, ghiChu);
   if (!shipDs || !shipDs.some(x => x.id === shipChon)) { loi.textContent = 'Đang tính phí ship, đợi giây lát rồi bấm lại'; return; }
@@ -905,7 +916,8 @@ function vePhanLoai() {
   if (!CT || !$('ct-pl')) return;
   const x = CT.x, b = bienTheChon();
   $('ct-gia').textContent = b ? fmt(b.gia) : khoangGia(x);
-  $('ct-ton').innerHTML = b ? `<span class="the-nho${b.con ? '' : ' het'}">${b.con ? '● Còn hàng' : 'Tạm hết hàng'}</span>` : (x.con ? '' : '<span class="the-nho het">Tạm hết hàng</span>');
+  $('ct-ton').innerHTML = b ? `<span class="the-nho${b.con ? '' : ' het'}">${b.con ? `● Còn ${tonMa(b.id)} sản phẩm` : 'Tạm hết hàng'}</span>` : (x.con ? '' : '<span class="the-nho het">Tạm hết hàng</span>');
+  { const o = $('ct-sl'); if (o && b && b.con) o.value = Math.max(1, Math.min(parseInt(o.value) || 1, tonMa(b.id))); }
   $('ct-ma').innerHTML = b ? `Mã: <b>${esc(b.ma)}</b>` : '';
   const bh = baoHanhCua(b || x.bt[0]), oBh = $('ct-bh');
   if (oBh) { oBh.style.display = ''; oBh.innerHTML = (bh ? `<div>${esc(bh)}</div>` : '') + `<div>Bảo hành vận chuyển · <a href="#/chinh-sach/bao-hanh" style="color:var(--nuoc);font-weight:700">Chính sách bảo hành</a></div>`; }
@@ -940,7 +952,7 @@ function ctMua(ngay) {
   themGio(b.id, Math.max(1, Math.min(99, parseInt($('ct-sl').value) || 1)));
   if (ngay) moGio(); else toast('Đã thêm vào giỏ: ' + (x.bt.length > 1 ? `${x.ten} (${b.tt || b.ten})` : x.ten));
 }
-function ctSL(d) { const o = $('ct-sl'); o.value = Math.max(1, Math.min(99, (parseInt(o.value) || 1) + d)); }
+function ctSL(d) { const o = $('ct-sl'), b = bienTheChon(), toiDa = Math.max(1, Math.min(99, b ? tonMa(b.id) : 99)); const v = (parseInt(o.value) || 1) + d; if (v > toiDa && d > 0) toast(`Chỉ còn ${toiDa} sản phẩm`); o.value = Math.max(1, Math.min(toiDa, v)); }
 
 // ===== Đơn hàng: QR + trạng thái =====
 const TT = { moi: 'Đã nhận đơn — shop sẽ gọi xác nhận', xacnhan: 'Shop đã xác nhận, đang chuẩn bị giao', dagiao: 'Đã giao hàng', huy: 'Đơn đã hủy' };
