@@ -74,6 +74,8 @@ img{max-width:100%;display:block}
 .sp .anh{aspect-ratio:1/1;background:var(--xanhnhat);position:relative;overflow:hidden}
 .sp .anh img{width:100%;height:100%;object-fit:cover}
 .sp .anh .trong{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--xanh2);opacity:.45;font-size:42px}
+.nhan-km{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(90deg,#DC2626,#F97316);color:#fff;font-size:12.5px;font-weight:800;padding:5px 10px;text-align:center;letter-spacing:.2px;z-index:2}
+.anh-chinh .nhan-km{font-size:15px;padding:8px 12px}
 .nhan-het{position:absolute;left:8px;top:8px;background:rgba(22,48,42,.82);color:#fff;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px}
 .sp .than{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
 .sp .ten{font-size:14px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
@@ -372,6 +374,7 @@ const BAN_WEB = false;
 const API = 'https://cua-video-upload.nguyentandat1071998.workers.dev/web';
 const SHOP = { ten: 'CUA Aquarium', sdt: '0707519198' };
 const MOI_TRANG = 40;
+let KM = [];   // chương trình Mua X tặng Y đang chạy (máy chủ gửi kèm danh sách hàng)
 let DS = [], LINK = [], GOM = [], GOM_MAP = new Map(), BT_MAP = new Map(), NHOM = [], loc = { n1: '', n2: '', q: '', sx: '', con: false }, soHien = MOI_TRANG, dangTai = true, loiTai = '';
 let gio = docGio();
 const $ = (id) => document.getElementById(id);
@@ -390,7 +393,7 @@ async function taiHang() {
     const r = await fetch(API + '/hang');
     const j = await r.json();
     if (!j.ok) throw new Error(j.loi || 'Lỗi');
-    DS = j.sp || []; LINK = j.link || [];
+    DS = j.sp || []; LINK = j.link || []; KM = Array.isArray(j.km) ? j.km : [];
     gomNhom();
     const dem = new Map(); GOM.forEach(s => s.n1 && dem.set(s.n1, (dem.get(s.n1) || 0) + 1));
     NHOM = [...dem].sort((a, b) => b[1] - a[1]).map(x => x[0]);
@@ -492,10 +495,19 @@ function veDanhSach() {
   luoi.innerHTML = ds.slice(0, soHien).map(theSP).join('');
   $('xemthem').innerHTML = ds.length > soHien ? `<button onclick="soHien+=MOI_TRANG;veDanhSach()">Xem thêm ${Math.min(MOI_TRANG, ds.length - soHien)} sản phẩm</button>` : '';
 }
+// Nhãn khuyến mãi dưới ảnh: mã nào thuộc chương trình Mua X tặng Y (theo mã hoặc nhóm hàng)
+function nhanKM(s) {
+  const bt = s?.bt || [];
+  for (const k of KM) {
+    if (bt.some(b => (k.skus || []).includes(b.ma) || (k.skus || []).includes(b.id) || (k.nhoms || []).includes(b.n1) || (k.nhoms || []).includes(b.n2)))
+      return `🎁 Mua ${k.x} tặng ${k.y}`;
+  }
+  return '';
+}
 function theSP(s) {
   const lk = `/sp/${encodeURIComponent(s.g)}`, nhieu = s.bt.length > 1;
   return `<article class="sp">
-    <a class="anh" href="${lk}">${s.bia || s.anh ? `<img loading="lazy" src="${s.bia ? anhTu(s.bia, 1) : anh(s.anh, 400)}" alt="${esc(s.ten)}" onerror="this.remove()">` : ''}<div class="trong" ${s.bia || s.anh ? 'style="z-index:-1"' : ''}>🌿</div>${s.con ? '' : '<span class="nhan-het">Tạm hết</span>'}</a>
+    <a class="anh" href="${lk}">${s.bia || s.anh ? `<img loading="lazy" src="${s.bia ? anhTu(s.bia, 1) : anh(s.anh, 400)}" alt="${esc(s.ten)}" onerror="this.remove()">` : ''}<div class="trong" ${s.bia || s.anh ? 'style="z-index:-1"' : ''}>🌿</div>${s.con ? '' : '<span class="nhan-het">Tạm hết</span>'}${nhanKM(s) ? `<span class="nhan-km">${esc(nhanKM(s))}</span>` : ''}</a>
     <div class="than">
       <a class="ten" href="${lk}" title="${esc(s.ten)}">${esc(s.ten)}</a>
       <div class="gia">${khoangGia(s)}</div>
@@ -984,6 +996,7 @@ function veAnh() {
   const i = Math.min(Math.max(CT.i, 0), Math.max(ds.length - 1, 0)); CT.i = i;
   const a = ds[i];
   $('anh-chinh').innerHTML = (a ? `<img src="${esc(a.u)}" alt="${esc(CT.x.ten)}" onerror="this.style.opacity=0">` : '<div class="trong">🌿</div>')
+    + (nhanKM(CT.x) ? `<span class="nhan-km">${esc(nhanKM(CT.x))}</span>` : '')
     + (ds.length > 1 ? `<button class="mui trai" onclick="ctAnh(${i - 1})" aria-label="Ảnh trước">‹</button><button class="mui phai" onclick="ctAnh(${i + 1})" aria-label="Ảnh sau">›</button>` : '');
   $('anh-nho').innerHTML = ds.length > 1 ? ds.map((x, k) => `<button class="${k === i ? 'on' : ''}" onclick="ctAnh(${k})" aria-label="Ảnh ${k + 1}"><img loading="lazy" src="${esc(x.t)}" alt=""></button>`).join('') : '';
   $('anh-nho').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
