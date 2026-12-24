@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>/* iPhone/iPad: chặn tự phóng to khi bấm vào ô nhập (vẫn chụm 2 ngón phóng to được) */if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){var vp=document.querySelector('meta[name=viewport]');if(vp)vp.content='width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover';}</script>
 <title>CUA Aquarium – Thuỷ sinh, đèn, lọc, phụ kiện bể cá</title>
-<meta name="description" content="CUA Aquarium – cửa hàng thuỷ sinh tại TP.HCM: đèn, lọc, phân nền, vi sinh, phụ kiện bể cá. Đặt hàng online, phụ kiện giao toàn quốc, cá tép cây giao hỏa tốc TP.HCM và nhà xe đi tỉnh, thanh toán chuyển khoản QR.">
+<meta name="description" content="CUA Aquarium – cửa hàng thuỷ sinh tại TP.HCM: cá cảnh, tép, cây thuỷ sinh, đèn, lọc, phân nền, vi sinh, phụ kiện bể cá. Xem giá và tình trạng hàng, đặt qua Zalo / Fanpage. Phụ kiện giao toàn quốc; cá, tép, ốc, cây, hồ kính giao hỏa tốc TP.HCM hoặc nhà xe trong 500km.">
 <meta property="og:title" content="CUA Aquarium – Thuỷ sinh & phụ kiện bể cá">
-<meta property="og:description" content="Đèn, lọc, phân nền, vi sinh, phụ kiện bể cá. Giao toàn quốc.">
+<meta property="og:description" content="Cá cảnh, cây thuỷ sinh, đèn, lọc, phụ kiện bể cá tại TP.HCM. Phụ kiện giao toàn quốc; hàng sống giao hỏa tốc hoặc nhà xe trong 500km.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0F5E4B">
 <link rel="icon" href="/logo.png">
@@ -374,7 +374,8 @@ const BAN_WEB = false;
 const API = 'https://cua-video-upload.nguyentandat1071998.workers.dev/web';
 const SHOP = { ten: 'CUA Aquarium', sdt: '0707519198' };
 const MOI_TRANG = 40;
-let KM = [];   // chương trình Mua X tặng Y đang chạy (máy chủ gửi kèm danh sách hàng)
+let KM = [];
+let SLUG = {};   // đường dẫn web cố định của nhóm hàng không thuộc link (máy chủ gửi kèm: khóa cũ -> slug)   // chương trình Mua X tặng Y đang chạy (máy chủ gửi kèm danh sách hàng)
 let DS = [], LINK = [], GOM = [], GOM_MAP = new Map(), BT_MAP = new Map(), NHOM = [], loc = { n1: '', n2: '', q: '', sx: '', con: false }, soHien = MOI_TRANG, dangTai = true, loiTai = '';
 let gio = docGio();
 const $ = (id) => document.getElementById(id);
@@ -393,7 +394,7 @@ async function taiHang() {
     const r = await fetch(API + '/hang');
     const j = await r.json();
     if (!j.ok) throw new Error(j.loi || 'Lỗi');
-    DS = j.sp || []; LINK = j.link || []; KM = Array.isArray(j.km) ? j.km : [];
+    DS = j.sp || []; LINK = j.link || []; KM = Array.isArray(j.km) ? j.km : []; SLUG = (j.slug && typeof j.slug === 'object') ? j.slug : {};
     gomNhom();
     const dem = new Map(); GOM.forEach(s => s.n1 && dem.set(s.n1, (dem.get(s.n1) || 0) + 1));
     NHOM = [...dem].sort((a, b) => b[1] - a[1]).map(x => x[0]);
@@ -440,7 +441,8 @@ function gomNhom() {
     bt.sort((a, b) => ssTen(a.tt || a.ten, b.tt || b.ten));
     const f = bt[0];
     const ten = bt.length > 1 ? (bt.find(b => b.tc)?.tc || (chungDau(bt.map(b => b.ten)).length >= 6 ? chungDau(bt.map(b => b.ten)) : f.ten)) : f.ten;
-    dsSP.push(taoSP(g, bt, ten));
+    const sl = SLUG[g];
+    dsSP.push(taoSP(sl && !slugDung.has(sl) ? sl : g, bt, ten, { mk: g }));
   }
   GOM = dsSP.sort((a, b) => (b.con - a.con) || ssTen(a.ten, b.ten));
   GOM_MAP = new Map(); GOM.forEach(x => { GOM_MAP.set(x.g, x); if (x.mk !== x.g) GOM_MAP.set(x.mk, x); });
