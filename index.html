@@ -49,17 +49,17 @@ img{max-width:100%;display:block}
 .dm .khung{pointer-events:auto}
 .dm-hop{background:#fff;border:1px solid var(--vien);border-top:0;border-radius:0 0 18px 18px;box-shadow:0 18px 40px rgba(0,0,0,.14);max-height:calc(100vh - var(--dm-top,64px) - 24px);overflow:auto;padding:14px 20px 16px}
 .dm-dau{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--vien)}
-.dm-dau b{flex:1;font-size:15px}
-.dm-dau a{color:var(--xanh);font-weight:600;font-size:13.5px}
+.dm-dau b{flex:1;font-size:17px}
+.dm-dau a{color:var(--xanh);font-weight:600;font-size:15px}
 .dm-dong{display:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--vien);background:#fff;align-items:center;justify-content:center}
-.dm-luoi{columns:4 220px;column-gap:28px}
-.dm-n1{break-inside:avoid;margin:0 0 16px}
-.dm-n1>a{display:block;font-weight:700;color:var(--xanh);font-size:14.5px;margin-bottom:4px}
+.dm-luoi{columns:4 240px;column-gap:32px}
+.dm-n1{break-inside:avoid;margin:0 0 20px}
+.dm-n1>a{display:block;font-weight:700;color:var(--xanh);font-size:16.5px;margin-bottom:6px}
 .dm-n1 ul{list-style:none;margin:0;padding:0}
-.dm-n1 li a{display:block;padding:3px 0;font-size:13.5px;color:var(--chu)}
+.dm-n1 li a{display:block;padding:5px 0;font-size:15.5px;color:var(--chu)}
 .dm-n1 a:hover,.dm-n1 a.on{text-decoration:underline}
 .dm-n1 a.on{font-weight:700}
-.dm-n1 span{color:var(--chu2);font-size:12px;font-weight:500}
+.dm-n1 span{color:var(--chu2);font-size:13px;font-weight:500}
 @media (max-width:640px){
   .nut-dm{width:42px;padding:0;justify-content:center}.nut-dm .chu{display:none}
   .dm-nen{inset:0;z-index:30}
@@ -68,6 +68,8 @@ img{max-width:100%;display:block}
   .dm-hop{height:100%;max-height:none;border:0;border-radius:0;padding:14px 16px}
   .dm-dong{display:inline-flex}
   .dm-luoi{columns:1}
+  .dm-n1>a{font-size:17px}
+  .dm-n1 li a{font-size:16px;padding:7px 0}
 }
 /* Hero */
 .hero{background:linear-gradient(135deg,#0F5E4B 0%,#127259 45%,#0E7490 100%);color:#fff;position:relative;overflow:hidden}
@@ -532,7 +534,7 @@ function htmlTCLk(ds) {
   const ca = ds.filter(x => x.n2 === 'Cá cảnh').sort((a, b) => (b.con - a.con) || ssTen(a.ten, b.ten));
   const soCon = ca.filter(x => x.con).length, sCa = ca.length ? (s2.get(ca[0].n1 + '|Cá cảnh') || s1.get(ca[0].n1)) : '';
   return `<section class="khung tc-lk">
-<div class="khoi"><h2>Nhóm hàng</h2><ul class="tc-nhom">${nhom.map(k => { const c = con2(k); return `<li><a class="n1" href="/nhom/${s1.get(k)}">${esc(k)} (${tong(k)})</a>${c.length ? `<span class="n2s">${c.map(k2 => `<a href="/nhom/${s2.get(k + '|' + k2)}">${esc(k2)}</a>`).join(' · ')}</span>` : ''}</li>`; }).join('')}</ul></div>
+<div class="khoi"><h2>Nhóm hàng</h2><ul class="tc-nhom">${nhom.map(k => { const c = con2(k); return `<li><a class="n1" href="/nhom/${s1.get(k)}">${esc(k)}</a>${c.length ? `<span class="n2s">${c.map(k2 => `<a href="/nhom/${s2.get(k + '|' + k2)}">${esc(k2)}</a>`).join(' · ')}</span>` : ''}</li>`; }).join('')}</ul></div>
 ${ca.length ? `<div class="khoi"><h2>Cá cảnh <span class="tc-dem">${soCon} loại đang có hàng / ${ca.length} loại</span></h2><ul class="ds-lk gon" id="tc-ca">${ca.map(x => `<li><a href="/sp/${encodeURIComponent(x.g)}">${esc(x.ten)}</a> <span>${khoangGia(x)}${x.con ? '' : ' · tạm hết'}</span></li>`).join('')}</ul><p class="tc-xem"><button class="nut-phu" onclick="document.getElementById('tc-ca').classList.remove('gon');this.remove()">Xem đủ ${ca.length} loại cá ▾</button> <a href="/nhom/${sCa}">Trang Cá cảnh →</a></p></div>` : ''}
 </section>`;
 }
@@ -617,7 +619,7 @@ function veDanhMuc() {
   hop.innerHTML = dau + `<div class="dm-luoi">${n1s.map(k => {
     const s1 = NS.s1.get(k);
     const c = [...new Set(GOM.filter(x => x.n1 === k && x.n2 && NS.s2.has(k + '|' + x.n2)).map(x => x.n2))].sort((a, b) => tong2(k, b) - tong2(k, a) || ssTen(a, b));
-    return `<div class="dm-n1"><a href="/nhom/${s1}"${cur === s1 ? ' class="on"' : ''}>${esc(k)} <span>${tong(k)}</span></a>${c.length ? `<ul>${c.map(k2 => { const s2 = NS.s2.get(k + '|' + k2); return `<li><a href="/nhom/${s2}"${cur === s2 ? ' class="on"' : ''}>${esc(k2)} <span>${tong2(k, k2)}</span></a></li>`; }).join('')}</ul>` : ''}</div>`;
+    return `<div class="dm-n1"><a href="/nhom/${s1}"${cur === s1 ? ' class="on"' : ''}>${esc(k)}</a>${c.length ? `<ul>${c.map(k2 => { const s2 = NS.s2.get(k + '|' + k2); return `<li><a href="/nhom/${s2}"${cur === s2 ? ' class="on"' : ''}>${esc(k2)}</a></li>`; }).join('')}</ul>` : ''}</div>`;
   }).join('')}</div>`;
 }
 function viTriDanhMuc() {
