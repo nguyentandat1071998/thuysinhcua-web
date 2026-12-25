@@ -54,7 +54,8 @@ img{max-width:100%;display:block}
 .dm-dong{display:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--vien);background:#fff;align-items:center;justify-content:center}
 .dm-luoi{columns:4 240px;column-gap:32px}
 .dm-n1{break-inside:avoid;margin:0 0 20px}
-.dm-n1>a{display:block;font-weight:700;color:var(--xanh);font-size:16.5px;margin-bottom:6px}
+.dm-t{display:block;font-weight:700;color:var(--xanh);font-size:16.5px;margin-bottom:6px}
+.dm-mo,.dm-tatca{display:none}
 .dm-n1 ul{list-style:none;margin:0;padding:0}
 .dm-n1 li a{display:block;padding:5px 0;font-size:15.5px;color:var(--chu)}
 .dm-n1 a:hover,.dm-n1 a.on{text-decoration:underline}
@@ -67,9 +68,18 @@ img{max-width:100%;display:block}
   .dm .khung{padding:0;height:100%}
   .dm-hop{height:100%;max-height:none;border:0;border-radius:0;padding:14px 16px}
   .dm-dong{display:inline-flex}
-  .dm-luoi{columns:1}
-  .dm-n1>a{font-size:17px}
-  .dm-n1 li a{font-size:16px;padding:7px 0}
+  .dm-luoi{columns:auto}
+  /* Điện thoại: thu gọn, chạm tên nhóm lớn để mở nhóm nhỏ — thấy đủ các nhóm lớn trong một màn hình */
+  .dm-n1{margin:0;border-bottom:1px solid var(--vien)}
+  .dm-hd{display:flex;align-items:center}
+  .dm-t{flex:1;margin:0;padding:13px 0;font-size:17px}
+  .dm-mo{display:inline-flex;width:40px;height:40px;border:0;background:none;align-items:center;justify-content:center;color:var(--chu2);transition:transform .15s}
+  .dm-n1.dm-mora .dm-mo{transform:rotate(180deg)}
+  .dm-n1 ul{display:none;padding:0 0 10px 14px}
+  .dm-n1.dm-mora ul{display:block}
+  .dm-tatca{display:block}
+  .dm-tatca a{color:var(--xanh) !important;font-weight:600}
+  .dm-n1 li a{font-size:16px;padding:8px 0}
 }
 /* Hero */
 .hero{background:linear-gradient(135deg,#0F5E4B 0%,#127259 45%,#0E7490 100%);color:#fff;position:relative;overflow:hidden}
@@ -619,7 +629,9 @@ function veDanhMuc() {
   hop.innerHTML = dau + `<div class="dm-luoi">${n1s.map(k => {
     const s1 = NS.s1.get(k);
     const c = [...new Set(GOM.filter(x => x.n1 === k && x.n2 && NS.s2.has(k + '|' + x.n2)).map(x => x.n2))].sort((a, b) => tong2(k, b) - tong2(k, a) || ssTen(a, b));
-    return `<div class="dm-n1"><a href="/nhom/${s1}"${cur === s1 ? ' class="on"' : ''}>${esc(k)}</a>${c.length ? `<ul>${c.map(k2 => { const s2 = NS.s2.get(k + '|' + k2); return `<li><a href="/nhom/${s2}"${cur === s2 ? ' class="on"' : ''}>${esc(k2)}</a></li>`; }).join('')}</ul>` : ''}</div>`;
+    const mo = !!cur && (cur === s1 || c.some(k2 => NS.s2.get(k + '|' + k2) === cur));
+    if (!c.length) return `<div class="dm-n1"><div class="dm-hd"><a class="dm-t${cur === s1 ? ' on' : ''}" href="/nhom/${s1}">${esc(k)}</a></div></div>`;
+    return `<div class="dm-n1${mo ? ' dm-mora' : ''}"><div class="dm-hd"><a class="dm-t${cur === s1 ? ' on' : ''}" href="/nhom/${s1}" onclick="return dmBam(event,this)">${esc(k)}</a><button class="dm-mo" onclick="dmBam(event,this)" aria-expanded="${mo}" aria-label="Xem nhóm nhỏ của ${esc(k)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></div><ul><li class="dm-tatca"><a href="/nhom/${s1}">Tất cả ${esc(k.toLowerCase())}</a></li>${c.map(k2 => { const s2 = NS.s2.get(k + '|' + k2); return `<li><a href="/nhom/${s2}"${cur === s2 ? ' class="on"' : ''}>${esc(k2)}</a></li>`; }).join('')}</ul></div>`;
   }).join('')}</div>`;
 }
 function viTriDanhMuc() {
@@ -627,6 +639,13 @@ function viTriDanhMuc() {
 }
 window.addEventListener('scroll', () => { if ($('dm') && !$('dm').hidden) viTriDanhMuc(); }, { passive: true });
 window.addEventListener('resize', () => { if ($('dm') && !$('dm').hidden) viTriDanhMuc(); });
+// Điện thoại: chạm tên nhóm lớn (hoặc mũi tên) để mở / đóng nhóm nhỏ; máy tính: bấm tên là sang trang nhóm
+function dmBam(e, el) {
+  const n = el.closest('.dm-n1');
+  if (!n || !n.querySelector('ul') || !matchMedia('(max-width:640px)').matches) return true;
+  e.preventDefault(); n.classList.toggle('dm-mora'); n.querySelector('.dm-mo')?.setAttribute('aria-expanded', String(n.classList.contains('dm-mora')));
+  return false;
+}
 function moDanhMuc() {
   const dm = $('dm'); if (!dm) return;
   if (!dm.hidden) { dongDanhMuc(); return; }
