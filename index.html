@@ -318,6 +318,8 @@ a.nut-them{display:flex;align-items:center;justify-content:center}
 .ds-lk span{color:var(--do);font-weight:700;font-size:13px;white-space:nowrap}
 .khoi[id^="nhom-"]{scroll-margin-top:80px}
 /* Trang chủ: nhóm hàng + cá cảnh đang bán (máy chủ dựng sẵn cho Google, JS dựng lại giống hệt) */
+.tc-dau{padding-top:16px}
+.tc-h1{font-size:clamp(18px,2.2vw,22px);line-height:1.3;margin:0;color:var(--chu);font-weight:800}
 .tc-lk{padding-bottom:28px}
 .tc-xem{margin:12px 0 0;font-weight:600;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .tc-xem a{color:var(--xanh)}
@@ -374,7 +376,7 @@ a.nut-them{display:flex;align-items:center;justify-content:center}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"PetStore","name":"CUA Aquarium","url":"https://thuysinhcua.com","logo":"https://thuysinhcua.com/logo.png","image":"https://thuysinhcua.com/logo.png","telephone":"+84707519198","address":{"@type":"PostalAddress","streetAddress":"451A-451B Vườn Lài","addressLocality":"Phường Phú Thọ Hòa","addressRegion":"TP. Hồ Chí Minh","addressCountry":"VN"},"geo":{"@type":"GeoCoordinates","latitude":10.7882148,"longitude":106.6233454},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"09:00","closes":"21:00"}],"hasMap":"https://maps.google.com/?cid=9804802554499382700","sameAs":["https://www.facebook.com/cuaaquarium","https://www.tiktok.com/@cuaaquarium","https://shopee.vn/cua_aqua"]}</script>
 </head>
 <body class="khong-ban">
-<div class="thongbao" id="thongbao">🐟 <b>Cá, tép, ốc, cây, hồ kính, chân hồ</b> chỉ giao hỏa tốc hoặc gửi nhà xe<br>trong bán kính 500km · <a href="#/chinh-sach/giao-hang">Chi tiết</a></div>
+<div class="thongbao" id="thongbao">🐟 <b>Cá, tép, ốc, cây, hồ kính, chân hồ</b> chỉ giao hỏa tốc hoặc gửi nhà xe<br>trong bán kính 500km · <a href="/chinh-sach/giao-hang">Chi tiết</a></div>
 <header class="dau">
   <div class="khung">
     <button class="nut-dm" id="nut-dm" onclick="moDanhMuc()" aria-label="Danh mục sản phẩm" aria-expanded="false" aria-controls="dm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="chu">Danh mục</span></button>
@@ -408,11 +410,11 @@ a.nut-them{display:flex;align-items:center;justify-content:center}
     </div>
     <div>
       <h3>Chính sách</h3>
-      <p><a href="#/chinh-sach/giao-hang">Giao hàng</a></p>
-      <p><a href="#/chinh-sach/bao-hanh">Bảo hành</a></p>
-      <p><a href="#/chinh-sach/thanh-toan">Thanh toán</a></p>
-      <p><a href="#/chinh-sach/bao-mat">Bảo mật thông tin</a></p>
-      <p><a href="#/chinh-sach/khieu-nai">Giải quyết khiếu nại</a></p>
+      <p><a href="/chinh-sach/giao-hang">Giao hàng</a></p>
+      <p><a href="/chinh-sach/bao-hanh">Bảo hành</a></p>
+      <p><a href="/chinh-sach/thanh-toan">Thanh toán</a></p>
+      <p><a href="/chinh-sach/bao-mat">Bảo mật thông tin</a></p>
+      <p><a href="/chinh-sach/khieu-nai">Giải quyết khiếu nại</a></p>
     </div>
     <div>
       <h3>Kết nối với shop</h3>
@@ -561,7 +563,7 @@ function capNhatTCLk() {
 }
 function veTrangChu() {
   $('trang').innerHTML = `
-  <h1 class="an-sr">CUA Aquarium – cửa hàng thuỷ sinh tại TP.HCM: cá, cây, đèn, lọc, phân nền, phụ kiện bể cá</h1>
+  <div class="khung tc-dau"><h1 class="tc-h1">Cá cảnh, cây thủy sinh và phụ kiện hồ cá tại TP.HCM</h1></div>
   <section id="sanpham">
     <div class="loc"><div class="khung">
       <div class="hang2">
@@ -1168,7 +1170,7 @@ function vePhanLoai() {
   { const o = $('ct-sl'); if (o && b && b.con) o.value = Math.max(1, Math.min(parseInt(o.value) || 1, tonMa(b.id))); }
   $('ct-ma').innerHTML = b ? `Mã: <b>${esc(b.ma)}</b>` : '';
   const bh = baoHanhCua(b || x.bt[0]), oBh = $('ct-bh');
-  if (oBh) { oBh.style.display = ''; oBh.innerHTML = (bh ? `<div>${esc(bh)}</div>` : '') + `<div>Bảo hành vận chuyển · <a href="#/chinh-sach/bao-hanh" style="color:var(--nuoc);font-weight:700">Chính sách bảo hành</a></div>`; }
+  if (oBh) { oBh.style.display = ''; oBh.innerHTML = (bh ? `<div>${esc(bh)}</div>` : '') + `<div>Bảo hành vận chuyển · <a href="/chinh-sach/bao-hanh" style="color:var(--nuoc);font-weight:700">Chính sách bảo hành</a></div>`; }
   $('ct-pl').innerHTML = x.bt.length > 1 ? `<div class="pl"><div class="nhan">Phân loại</div><div class="pl-ds">${x.bt.map(v => {
     const a = anhBienThe(v);
     return `<button class="${v.id === CT.chon ? 'on' : ''}${v.con ? '' : ' het'}" onclick="ctChon('${esc(v.id)}')" title="${esc(v.ten)}${v.con ? '' : ' (tạm hết)'}">${a ? `<img src="${esc(a.t)}" alt="" loading="lazy">` : ''}<span>${esc(v.tt || v.ten)}${v.con ? '' : ' · hết'}</span></button>`;
@@ -1274,101 +1276,7 @@ const HO_LON = (s) => LA_HO(s) && !(s.n2 === 'Hồ kính' && daiHo(s.ten) <= 60)
 const GIAO_RIENG = (s) => LA_HANG_SONG(s) || LA_HO(s);
 function baoHanhCua(s) { if (!s) return ''; if (s.bh) return s.bh; return LA_HANG_SONG(s) ? 'Hàng sống: bảo hành hao hụt khi nhận — hoàn tiền hoặc gửi bù' : ''; }
 
-// ===== Trang chính sách =====
-const CS = {
-  'giao-hang': ['Chính sách giao hàng', `
-    <h2>Phạm vi giao hàng</h2>
-    <ul>
-      <li><b>Phụ kiện</b> (đèn, lọc, phân nền, vi sinh…): giao toàn quốc.</li>
-      <li><b>Cá, tép, ốc, cây thủy sinh, hồ kính, chân hồ</b>: chỉ giao hỏa tốc hoặc gửi nhà xe, trong bán kính khoảng <b>500km</b> từ TP.HCM và không gửi ra các đặc khu đảo.</li>
-    </ul>
-    <h2>Cách giao và phí vận chuyển</h2>
-    <ul>
-      <li><b>Nội thành TP.HCM (địa giới cũ)</b>: hàng sống, hồ kính, chân hồ giao hỏa tốc trong ngày, phí theo khoảng cách.</li>
-      <li><b>Đi tỉnh, có hàng sống</b>: hàng được đóng <b>thùng xốp giữ nhiệt</b> và gửi nhà xe. <b>Tổng phí vận chuyển = phí vận chuyển ra bến xe + phí nhà xe + 30.000đ thùng xốp</b>. Shop gọi để chọn nhà xe gần bạn nhất và báo phí.</li>
-      <li><b>Đi tỉnh, hồ kính, chân hồ</b>: gửi nhà xe. <b>Tổng phí vận chuyển = phí vận chuyển ra bến xe + phí nhà xe</b>.</li>
-      <li><b>Phụ kiện</b>: phí theo bảng giá của đơn vị vận chuyển.</li>
-    </ul>
-    <h2>Ưu đãi gửi nhà xe</h2>
-    <p>Đơn có cá, tép, ốc, cây từ <b>500.000đ</b> miễn 30.000đ thùng xốp; từ <b>1.500.000đ</b> miễn cả thùng xốp và phí vận chuyển ra bến xe (phí nhà xe khách trả).</p>
-    <h2>Thời gian xử lý</h2>
-    <ul>
-      <li>Đơn được đóng gói và gửi đi trong ngày hoặc ngày kế tiếp sau khi shop nhận được thanh toán.</li>
-      <li>Hỏa tốc nội thành: trong ngày. Nhà xe: tùy tuyến, thường trong ngày hoặc qua đêm. Phụ kiện: nội thành 1–2 ngày, các tỉnh 2–5 ngày.</li>
-    </ul>
-    <h2>Khi nhận hàng</h2>
-    <p>Bạn cần <b>quay video liên tục, không cắt, đủ 6 mặt thùng hàng</b> trước khi mở và trong suốt lúc mở. Video là căn cứ duy nhất để shop giải quyết đổi trả, hoàn tiền — <b>không có video, shop không giải quyết</b>. Kiện hàng bị móp, rách hoặc ướt bất thường, vui lòng chụp ảnh và báo shop ngay.</p>`],
-  'bao-hanh': ['Chính sách bảo hành', `
-    <h2>Thời hạn đổi trả, bảo hành</h2>
-    <p>Mỗi sản phẩm có thời hạn đổi trả / bảo hành riêng, <b>ghi ngay trên trang sản phẩm</b>, bên dưới nút Mua. Sản phẩm không ghi thời hạn: liên hệ shop để được hỗ trợ.</p>
-    <h2>Bảo hành vận chuyển</h2>
-    <p>Tất cả sản phẩm đều được bảo hành vận chuyển: hàng bị bể, vỡ, móp méo, hư hỏng trong quá trình giao, shop đổi hàng mới hoặc hoàn tiền. Bạn cần có video quay liên tục, đủ 6 mặt thùng hàng trước và trong lúc mở, và báo shop ngay khi nhận hàng.</p>
-    <h2>Trường hợp được đổi trả</h2>
-    <ul>
-      <li>Sản phẩm lỗi do nhà sản xuất, hư hỏng trong quá trình vận chuyển.</li>
-      <li>Giao sai sản phẩm, sai phân loại hoặc thiếu hàng so với đơn.</li>
-    </ul>
-    <p>Điều kiện: còn trong thời hạn ghi trên sản phẩm; còn đủ hộp, tem, phụ kiện đi kèm; có <b>video quay liên tục, đủ 6 mặt thùng hàng trước và trong lúc mở</b> và mã đơn hàng. Không có video, shop không giải quyết.</p>
-    <h2>Phí vận chuyển khi đổi trả, bảo hành</h2>
-    <ul>
-      <li>Khách gửi sản phẩm về bảo hành: <b>khách chịu phí vận chuyển</b>.</li>
-      <li>Shop giao sai sản phẩm, sai phân loại hoặc thiếu hàng: shop chịu phí đổi trả.</li>
-    </ul>
-    <h2>Trường hợp không áp dụng</h2>
-    <ul>
-      <li>Hết thời hạn đổi trả, hoặc sản phẩm ghi "Không áp dụng đổi trả".</li>
-      <li>Sản phẩm hư hỏng do sử dụng sai hướng dẫn, rơi vỡ, vào nước, cắm sai điện áp.</li>
-      <li>Đổi ý, không còn nhu cầu sử dụng (trừ khi trang sản phẩm ghi khác).</li>
-    </ul>
-    <h2>Hàng sống: bảo hành hao hụt khi nhận</h2>
-    <p>Cá, tép, ốc, cây thủy sinh bị hao hụt hoặc hư hỏng khi nhận hàng: <b>shop hoàn tiền phần hao hụt, hoặc gửi bù vào đơn hàng sau</b>.</p>
-    <ul>
-      <li>Quay video liên tục, không cắt, đủ 6 mặt thùng hàng trước khi mở thùng, rồi quay tiếp thấy rõ các túi hàng và số lượng hao hụt trong túi.</li>
-      <li>Báo shop qua Zalo 0707 519 198 trong vòng 2 giờ kể từ khi nhận hàng.</li>
-      <li>Không áp dụng khi túi hàng đã được mở.</li>
-    </ul>
-    <h2>Hoàn tiền</h2>
-    <p>Tiền được hoàn bằng chuyển khoản về đúng tài khoản đã thanh toán, trong 1–3 ngày làm việc kể từ khi shop xác nhận.</p>`],
-  'thanh-toan': ['Chính sách thanh toán', `
-    <h2>Hình thức thanh toán</h2>
-    <p>Đơn đặt trên website thanh toán bằng <b>chuyển khoản ngân hàng qua mã QR</b>. Đặt hàng xong, shop báo phí ship, rồi trang đơn hàng hiện mã QR đúng tổng tiền (tiền hàng + phí ship) và nội dung là mã đơn (VD WEB00012).</p>
-    <ul>
-      <li>Giữ đúng nội dung chuyển khoản là <b>mã đơn</b> để hệ thống tự nhận ra.</li>
-      <li>Trang đơn hàng tự cập nhật khi shop nhận được tiền; shop giao hàng sau khi nhận đủ thanh toán.</li>
-      <li>Shop chỉ nhận tiền qua tài khoản hiện trên trang đơn hàng của bạn. Shop không bao giờ yêu cầu chuyển vào tài khoản khác qua tin nhắn.</li>
-    </ul>
-    <h2>Mua tại cửa hàng</h2>
-    <p>Tại cửa hàng nhận tiền mặt, chuyển khoản và quẹt thẻ theo phương thức cửa hàng hỗ trợ.</p>
-    <h2>Hoàn tiền</h2>
-    <p>Khi hủy đơn đã thanh toán hoặc được hoàn tiền theo chính sách đổi trả, tiền được chuyển về đúng tài khoản đã thanh toán trong 1–3 ngày làm việc.</p>`],
-  'bao-mat': ['Chính sách bảo mật thông tin', `
-    <p>Khi đặt hàng trên web, bạn để lại <b>họ tên, số điện thoại và địa chỉ nhận hàng</b>. Shop chỉ dùng các thông tin này để liên hệ xác nhận đơn và giao hàng cho bạn.</p>
-    <ul>
-      <li>Thông tin được gửi cho đơn vị vận chuyển để giao hàng. Shop không bán hay chia sẻ cho bên nào khác.</li>
-      <li>Web không hỏi và không lưu thông tin thẻ, tài khoản ngân hàng hay mật khẩu của bạn.</li>
-      <li>Muốn sửa hoặc xóa thông tin đơn hàng của mình, bạn nhắn Zalo 0707 519 198.</li>
-    </ul>`],
-  'khieu-nai': ['Chính sách giải quyết khiếu nại', `
-    <p>Đơn hàng có vấn đề (thiếu hàng, giao sai, hàng lỗi, hàng sống hao hụt khi nhận…), bạn liên hệ shop qua một trong các cách sau:</p>
-    <ul>
-      <li>Nhắn Zalo <a href="https://zalo.me/0707519198" target="_blank" rel="noopener">0707 519 198</a> — nhanh nhất</li>
-      <li>Gọi điện <a href="tel:0707519198">0707 519 198</a> hoặc email <a href="mailto:cuaaquarium@gmail.com">cuaaquarium@gmail.com</a></li>
-      <li>Đến cửa hàng: 451A-451B Vườn Lài, P. Phú Thọ Hòa, TP. Hồ Chí Minh (9:00 – 21:00 hằng ngày)</li>
-    </ul>
-    <p>Bạn gửi kèm <b>mã đơn</b> và hình ảnh hoặc video để shop kiểm tra. Shop trả lời trong giờ mở cửa và xử lý theo <a href="#/chinh-sach/bao-hanh">chính sách bảo hành</a>.</p>`]
-};
-function veChinhSach(k) {
-  if (k === 'doi-tra') k = 'bao-hanh';
-  const c = CS[k]; if (!c) { diToi('/', true); return; }
-  document.title = c[0] + ' – CUA Aquarium';
-  $('trang').innerHTML = `<div class="cs-khung">
-    <nav class="duong"><a href="/">Trang chủ</a> › ${esc(c[0])}</nav>
-    <h1>${esc(c[0])}</h1>
-    <div class="cs-nav">${Object.entries(CS).map(([kk, v]) => `<a href="#/chinh-sach/${kk}" class="${kk === k ? 'on' : ''}">${esc(v[0].replace(/^Chính sách /, '').replace(/^./, ch => ch.toUpperCase()))}</a>`).join('')}</div>
-    ${c[1]}
-    <p style="margin-top:22px;color:var(--chu2);font-size:13.5px">CUA Aquarium · 451A-451B Vườn Lài, P. Phú Thọ Hòa, TP. Hồ Chí Minh · 0707 519 198 · cuaaquarium@gmail.com</p>
-  </div>`;
-}
+// ===== Trang chính sách: trang thật /chinh-sach/<slug> do máy chủ dựng từ chinh-sach.json =====
 
 // ===== Định tuyến =====
 function diToi(duong, thay) { if (thay) history.replaceState(null, '', duong); else history.pushState(null, '', duong); dinhTuyen(); }
@@ -1377,11 +1285,11 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('a[href^="/"]');
   if (!a || a.target || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
   const href = a.getAttribute('href'); if (!/^\/(sp\/[^/?#]+(\?[^#]*)?)?$/.test(href)) return;
-  if (a.closest('#ssr-nhom')) return;   // trong trang nhóm: mở trang thật (quay lại giữ nguyên vị trí cuộn)
+  if (a.closest('#ssr-nhom, #ssr-cs')) return;   // trong trang nhóm: mở trang thật (quay lại giữ nguyên vị trí cuộn)
   e.preventDefault(); diToi(href);
 });
 window.addEventListener('popstate', () => dinhTuyen());
-const DUONG_DAU = location.pathname, CO_SSR_NHOM = !!document.getElementById('ssr-nhom');
+const DUONG_DAU = location.pathname, CO_SSR_NHOM = !!document.getElementById('ssr-nhom'), CO_SSR_CS = !!document.getElementById('ssr-cs');
 function dinhTuyen() { dinhTuyen0(); capNhatTCLk(); }
 function dinhTuyen0() {
   // Trang sản phẩm dùng đường dẫn thật /sp/<tên> (Google đọc được); giỏ hàng / đơn hàng vẫn dùng #/
@@ -1397,14 +1305,20 @@ function dinhTuyen0() {
   if (!BAN_WEB && (h === '#/gio' || h === '#/thanh-toan')) { dongHopNgam(); window.scrollTo(0, 0); $('trang').innerHTML = `<div class="khung"><div class="khung-tra"><h2 style="margin:0 0 8px;font-size:20px">Đặt hàng qua Zalo / Fanpage</h2><p style="margin:0 0 12px">Website hiện chỉ để xem giá và tình trạng hàng. Quý khách vui lòng nhắn shop để đặt hàng.</p><div class="lien-he-sp"><a class="zl" href="https://zalo.me/0707519198" target="_blank" rel="noopener">💬 Liên hệ Zalo Shop</a><a class="fb" href="https://m.me/cuaaquarium" target="_blank" rel="noopener">Nhắn tin Fanpage</a></div><div style="margin-top:14px"><a class="nut-phu" href="/">Xem sản phẩm</a></div></div></div>`; return; }
   if (h === '#/thanh-toan') { dongHopNgam(); window.scrollTo(0, 0); document.title = 'Thanh toán – CUA Aquarium'; veTrangTT(); return; }
   if ((m = h.match(/^#\/tt\/(TT\d{8})\/(\d{9,11})$/i))) { dongHopNgam(); window.scrollTo(0, 0); document.title = 'Thanh toán – CUA Aquarium'; veTT(m[1].toUpperCase(), m[2]); return; }
-  if ((m = h.match(/^#\/chinh-sach\/([a-z-]+)$/))) { dongHopNgam(); window.scrollTo(0, 0); veChinhSach(m[1]); return; }
+  if ((m = h.match(/^#\/chinh-sach\/([a-z-]+)$/))) { location.replace('/chinh-sach/' + (m[1] === 'doi-tra' ? 'bao-hanh' : m[1])); return; }
   if ((m = h.match(/^#\/sp\/([^/]+)(?:\/([^/]+))?$/))) {
     dongHopNgam();
     if ($('luoi')) viTriDS = window.scrollY;
     veTrangSP(decodeURIComponent(m[1]), m[2] ? decodeURIComponent(m[2]) : '');
     return;
   }
-  if (h === '#/gio') { if (!$('luoi') && !$('trang-sp') && !$('ssr-ds') && !$('ssr-nhom')) veTrangChu(); veGio(); return; }
+  if (h === '#/gio') { if (!$('luoi') && !$('trang-sp') && !$('ssr-ds') && !$('ssr-nhom') && !$('ssr-cs')) veTrangChu(); veGio(); return; }
+  if (/^\/chinh-sach\/[a-z-]+\/?$/.test(location.pathname)) {
+    // Trang chính sách do máy chủ dựng sẵn — giữ nguyên; quay lại từ trang khác thì tải lại; không có trang này (404) thì hiện trang chủ
+    const el = $('ssr-cs');
+    if (el) { document.title = el.dataset.tieuDe || document.title; dongHopNgam(); return; }
+    if (location.pathname !== DUONG_DAU || CO_SSR_CS) { location.replace(location.pathname); return; }
+  }
   if (/^\/nhom\/[^/]+\/?$/.test(location.pathname)) {
     // Trang nhóm hàng do máy chủ dựng sẵn — giữ nguyên; quay lại từ trang khác thì tải lại; không có nhóm này (404) thì hiện trang chủ
     const el = $('ssr-nhom');
