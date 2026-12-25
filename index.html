@@ -1329,7 +1329,8 @@ function dinhTuyen0() {
     const el = $('ssr-nhom');
     if (el) {
       document.title = el.dataset.tieuDe || document.title; dongHopNgam();
-      const c = document.querySelector('#trang .chips .chip.on'); if (c) c.parentNode.scrollLeft = c.offsetLeft - 16;
+      const c = document.querySelector('#trang .chips .chip.on'), p = c?.parentNode;
+      if (c && c.getBoundingClientRect().right > p.getBoundingClientRect().right) p.scrollLeft += c.getBoundingClientRect().left - p.getBoundingClientRect().left - 16;
       return;
     }
     if (location.pathname !== DUONG_DAU || CO_SSR_NHOM) { location.replace(location.pathname); return; }
