@@ -276,8 +276,24 @@ a.nut-them{display:flex;align-items:center;justify-content:center}
 .khoi[id^="nhom-"]{scroll-margin-top:80px}
 /* Trang chủ: nhóm hàng + cá cảnh đang bán (máy chủ dựng sẵn cho Google, JS dựng lại giống hệt) */
 .tc-lk{padding-bottom:28px}
-.tc-xem{margin:12px 0 0;font-weight:600}
+.tc-xem{margin:12px 0 0;font-weight:600;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .tc-xem a{color:var(--xanh)}
+.tc-dem{font-size:13px;font-weight:500;color:var(--chu2);margin-left:6px}
+.ds-lk.gon{max-height:430px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.tc-nhom{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px 24px}
+.tc-nhom .n1{font-weight:700;color:var(--xanh);font-size:14.5px}
+.tc-nhom .n2s{display:block;font-size:13px;color:var(--chu2);margin-top:3px;line-height:1.6}
+.tc-nhom .n2s a{color:var(--chu)}
+.tc-nhom a:hover,.khoi h2 a:hover,.ds-tat-ca h3 a:hover,.nhom-h2 a:hover{text-decoration:underline}
+.khoi h2 a,.ds-tat-ca h3 a{color:inherit}
+/* Trang nhóm hàng /nhom/<slug> (máy chủ dựng sẵn) */
+.trang-nhom{padding-top:18px;padding-bottom:30px}
+.trang-nhom h1{font-size:clamp(20px,2.6vw,26px);margin:6px 0 6px}
+.nhom-gt{color:var(--chu2);margin:0 0 12px;font-size:14px;line-height:1.6}
+.ds-muc span.on{background:var(--xanh);color:#fff;border:1px solid var(--xanh);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600}
+.nhom-h2{font-size:18px;margin:22px 0 2px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.nhom-h2 a{color:var(--chu)}
+.nhom-h2 span{font-size:13px;font-weight:500;color:var(--chu2)}
 /* Chân trang */
 .chan{background:#0B3B30;color:#D5E8E1;margin-top:10px}
 .chan .khung{padding:28px 16px;display:grid;grid-template-columns:1.25fr .9fr .9fr 1.35fr;gap:22px}
@@ -400,7 +416,7 @@ async function taiHang() {
     const j = await r.json();
     if (!j.ok) throw new Error(j.loi || 'Lỗi');
     DS = j.sp || []; LINK = j.link || []; KM = Array.isArray(j.km) ? j.km : []; SLUG = (j.slug && typeof j.slug === 'object') ? j.slug : {};
-    gomNhom();
+    gomNhom(); NS = nhomSlug(GOM);
     const dem = new Map(); GOM.forEach(s => s.n1 && dem.set(s.n1, (dem.get(s.n1) || 0) + 1));
     NHOM = [...dem].sort((a, b) => b[1] - a[1]).map(x => x[0]);
     // Giỏ: cập nhật giá / bỏ mã không còn bán
@@ -457,18 +473,30 @@ function gomNhom() {
 const anhTu = (id, nho) => String(id || '').startsWith('drv:') ? anh(id.slice(4), nho ? 200 : 1000) : anhShp(id, nho);
 const khoangGia = (x) => x.gMin === x.gMax ? fmt(x.gMin) : `${fmt(x.gMin)} – ${fmt(x.gMax)}`;
 
-// Liên kết cuối trang chủ — PHẢI giống webTCLk() của worker (máy chủ dựng sẵn cho Google)
+// Đường dẫn trang nhóm hàng /nhom/<slug> — PHẢI giống webNhomSlug() của worker
 const slugNhom = (s) => boDau(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+function nhomSlug(ds) {
+  const s1 = new Map(), con2 = new Map();
+  for (const x of ds) { if (!x.n1) continue; if (!s1.has(x.n1)) s1.set(x.n1, slugNhom(x.n1)); if (x.n2) { if (!con2.has(x.n1)) con2.set(x.n1, new Set()); con2.get(x.n1).add(x.n2); } }
+  const dung1 = new Set(s1.values()), dem = new Map();
+  for (const set of con2.values()) if (set.size > 1) for (const n2 of set) { const k = slugNhom(n2); dem.set(k, (dem.get(k) || 0) + 1); }
+  const s2 = new Map();
+  for (const [n1, set] of con2) { if (set.size < 2) continue; for (const n2 of set) { let k = slugNhom(n2); if (!k || dung1.has(k) || dem.get(k) > 1) k = s1.get(n1) + '-' + (k || 'khac'); s2.set(n1 + '|' + n2, k); } }
+  return { s1, s2 };
+}
+let NS = { s1: new Map(), s2: new Map() };
+// Liên kết cuối trang chủ — PHẢI giống webTCLk() của worker (máy chủ dựng sẵn cho Google)
 function htmlTCLk(ds) {
-  const con = ds.filter(x => x.con);
-  const dem = new Map(); con.forEach(x => { const k = x.n1 || 'Sản phẩm khác'; dem.set(k, (dem.get(k) || 0) + 1); });
-  const nhom = [...dem].sort((a, b) => b[1] - a[1] || ssTen(a[0], b[0]));
+  const { s1, s2 } = nhomSlug(ds);
+  const tong = (k) => ds.filter(x => x.n1 === k).length, tong2 = (k, k2) => ds.filter(x => x.n1 === k && x.n2 === k2).length;
+  const nhom = [...s1.keys()].sort((a, b) => tong(b) - tong(a) || ssTen(a, b));
   if (!nhom.length) return '';
-  const ca = con.filter(x => x.n2 === 'Cá cảnh').sort((a, b) => ssTen(a.ten, b.ten));
-  const n1Ca = ca[0]?.n1 || '';
+  const con2 = (k) => [...new Set(ds.filter(x => x.n1 === k && x.n2 && s2.has(k + '|' + x.n2)).map(x => x.n2))].sort((a, b) => tong2(k, b) - tong2(k, a) || ssTen(a, b));
+  const ca = ds.filter(x => x.n2 === 'Cá cảnh').sort((a, b) => (b.con - a.con) || ssTen(a.ten, b.ten));
+  const soCon = ca.filter(x => x.con).length, sCa = ca.length ? (s2.get(ca[0].n1 + '|Cá cảnh') || s1.get(ca[0].n1)) : '';
   return `<section class="khung tc-lk">
-<div class="khoi"><h2>Nhóm hàng</h2><nav class="ds-muc">${nhom.map(([k, n]) => `<a href="/san-pham#nhom-${slugNhom(k)}">${esc(k)} (${n})</a>`).join('')}</nav></div>
-${ca.length ? `<div class="khoi"><h2>Cá cảnh đang bán (${ca.length})</h2><ul class="ds-lk">${ca.map(x => `<li><a href="/sp/${encodeURIComponent(x.g)}">${esc(x.ten)}</a> <span>${khoangGia(x)}</span></li>`).join('')}</ul>${n1Ca ? `<p class="tc-xem"><a href="/san-pham#nhom-${slugNhom(n1Ca)}">Xem tất cả ${esc(n1Ca.toLowerCase())} →</a></p>` : ''}</div>` : ''}
+<div class="khoi"><h2>Nhóm hàng</h2><ul class="tc-nhom">${nhom.map(k => { const c = con2(k); return `<li><a class="n1" href="/nhom/${s1.get(k)}">${esc(k)} (${tong(k)})</a>${c.length ? `<span class="n2s">${c.map(k2 => `<a href="/nhom/${s2.get(k + '|' + k2)}">${esc(k2)}</a>`).join(' · ')}</span>` : ''}</li>`; }).join('')}</ul></div>
+${ca.length ? `<div class="khoi"><h2>Cá cảnh <span class="tc-dem">${soCon} loại đang có hàng / ${ca.length} loại</span></h2><ul class="ds-lk gon" id="tc-ca">${ca.map(x => `<li><a href="/sp/${encodeURIComponent(x.g)}">${esc(x.ten)}</a> <span>${khoangGia(x)}${x.con ? '' : ' · tạm hết'}</span></li>`).join('')}</ul><p class="tc-xem"><button class="nut-phu" onclick="document.getElementById('tc-ca').classList.remove('gon');this.remove()">Xem đủ ${ca.length} loại cá ▾</button> <a href="/nhom/${sCa}">Trang Cá cảnh →</a></p></div>` : ''}
 </section>`;
 }
 // Chỉ hiện ở trang chủ (đang có lưới sản phẩm); chưa tải xong dữ liệu thì giữ bản máy chủ dựng sẵn
@@ -980,7 +1008,7 @@ function veTrangSP(g, chon) {
   if (!cu) window.scrollTo(0, 0);
   const tuongTu = GOM.filter(s => s.g !== x.g && s.con && ((x.n2 && s.n2 === x.n2) || (!x.n2 && x.n1 && s.n1 === x.n1))).slice(0, 12);
   $('trang').innerHTML = `<div class="khung trang-sp" id="trang-sp">
-    <div class="duong"><a href="/">Trang chủ</a>${x.n1 ? ` › <a href="/" onclick="loc.n1=${esc(JSON.stringify(x.n1))};loc.n2='';viTriDS=0">${esc(x.n1)}</a>` : ''}${x.n2 ? ` › <a href="/" onclick="loc.n1=${esc(JSON.stringify(x.n1))};loc.n2=${esc(JSON.stringify(x.n2))};viTriDS=0">${esc(x.n2)}</a>` : ''}</div>
+    <div class="duong"><a href="/">Trang chủ</a>${x.n1 && NS.s1.get(x.n1) ? ` › <a href="/nhom/${NS.s1.get(x.n1)}">${esc(x.n1)}</a>` : x.n1 ? ` › ${esc(x.n1)}` : ''}${x.n2 ? ` › ${NS.s2.get(x.n1 + '|' + x.n2) ? `<a href="/nhom/${NS.s2.get(x.n1 + '|' + x.n2)}">${esc(x.n2)}</a>` : esc(x.n2)}` : ''}</div>
     <div class="sp-ct">
       <div><div class="anh-chinh" id="anh-chinh"></div><div class="anh-nho" id="anh-nho"></div></div>
       <div class="sp-tt">
@@ -1248,9 +1276,11 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('a[href^="/"]');
   if (!a || a.target || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
   const href = a.getAttribute('href'); if (!/^\/(sp\/[^/?#]+(\?[^#]*)?)?$/.test(href)) return;
+  if (a.closest('#ssr-nhom')) return;   // trong trang nhóm: mở trang thật (quay lại giữ nguyên vị trí cuộn)
   e.preventDefault(); diToi(href);
 });
 window.addEventListener('popstate', () => dinhTuyen());
+const DUONG_DAU = location.pathname, CO_SSR_NHOM = !!document.getElementById('ssr-nhom');
 function dinhTuyen() { dinhTuyen0(); capNhatTCLk(); }
 function dinhTuyen0() {
   // Trang sản phẩm dùng đường dẫn thật /sp/<tên> (Google đọc được); giỏ hàng / đơn hàng vẫn dùng #/
@@ -1273,7 +1303,13 @@ function dinhTuyen0() {
     veTrangSP(decodeURIComponent(m[1]), m[2] ? decodeURIComponent(m[2]) : '');
     return;
   }
-  if (h === '#/gio') { if (!$('luoi') && !$('trang-sp') && !$('ssr-ds')) veTrangChu(); veGio(); return; }
+  if (h === '#/gio') { if (!$('luoi') && !$('trang-sp') && !$('ssr-ds') && !$('ssr-nhom')) veTrangChu(); veGio(); return; }
+  if (/^\/nhom\/[^/]+\/?$/.test(location.pathname)) {
+    // Trang nhóm hàng do máy chủ dựng sẵn — giữ nguyên; quay lại từ trang khác thì tải lại; không có nhóm này (404) thì hiện trang chủ
+    const el = $('ssr-nhom');
+    if (el) { document.title = el.dataset.tieuDe || document.title; dongHopNgam(); return; }
+    if (location.pathname !== DUONG_DAU || CO_SSR_NHOM) { location.replace(location.pathname); return; }
+  }
   if (/^\/san-pham\/?$/.test(location.pathname)) {
     // Trang "Tất cả sản phẩm" do máy chủ dựng sẵn (cho Google đọc) — giữ nguyên; quay lại từ trang khác thì tải lại
     if (!$('ssr-ds')) { location.replace('/san-pham' + (location.hash.startsWith('#nhom-') ? location.hash : '')); return; }
