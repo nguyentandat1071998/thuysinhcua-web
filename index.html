@@ -61,6 +61,8 @@ img{max-width:100%;display:block}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--vien);background:#fff;color:var(--chu);font-weight:600;font-size:13.5px;white-space:nowrap}
 .chip.on{background:var(--xanh);border-color:var(--xanh);color:#fff}
+a.chip{display:inline-flex;align-items:center}
+.sp[hidden],.luoi[hidden],.nhom-h2[hidden]{display:none}
 .hang2{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .hang2 select,.hang2 label{height:34px;border:1px solid var(--vien);border-radius:10px;background:#fff;font:inherit;font-size:13.5px;padding:0 10px;display:flex;align-items:center;gap:6px;color:var(--chu)}
 .hang2 .dem{margin-left:auto;color:var(--chu2);font-size:13px}
@@ -542,7 +544,8 @@ function locDS() {
 function veDanhSach() {
   const luoi = $('luoi'); if (!luoi) return;
   const chips = $('chips');
-  chips.innerHTML = [['', 'Tất cả'], ...NHOM.map(n => [n, n])].map(([k, t]) => `<button class="chip${loc.n1 === k ? ' on' : ''}" onclick="chonNhom(${esc(JSON.stringify(k))})">${esc(t)}</button>`).join('');
+  chips.innerHTML = [['', 'Tất cả'], ...NHOM.map(n => [n, n])].map(([k, t]) => k && NS.s1.get(k) && loc.n1 !== k ? `<a class="chip" href="/nhom/${NS.s1.get(k)}">${esc(t)}</a>`
+    : `<button class="chip${loc.n1 === k ? ' on' : ''}" onclick="chonNhom(${esc(JSON.stringify(k))})">${esc(t)}</button>`).join('');
   const n2 = loc.n1 ? [...new Set(GOM.filter(s => s.n1 === loc.n1 && s.n2).map(s => s.n2))] : [];
   $('chips2').style.display = n2.length > 1 ? '' : 'none';
   $('chips2').innerHTML = n2.length > 1 ? [['', 'Tất cả ' + loc.n1.toLowerCase()], ...n2.map(n => [n, n])].map(([k, t]) => `<button class="chip${loc.n2 === k ? ' on' : ''}" onclick="chonNhom2(${esc(JSON.stringify(k))})">${esc(t)}</button>`).join('') : '';
@@ -576,6 +579,21 @@ function theSP(s) {
         : nhieu ? `<a class="nut-them" href="${lk}">Chọn phân loại</a>`
         : `<button class="nut-them" onclick="themGio('${esc(s.bt[0].id)}',1,true)">+ Thêm vào giỏ</button>`}</div>
     </div></article>`;
+}
+function locNhom() {
+  const sx = $('o-sx-nhom')?.value || '', chiCon = !!$('o-con-nhom')?.checked;
+  let tong = 0;
+  document.querySelectorAll('#ssr-nhom .luoi').forEach(l => {
+    const the = [...l.querySelectorAll('article.sp')];
+    the.forEach((t, i) => { if (t.dataset.i === undefined) t.dataset.i = i; });
+    const g = (t, k) => Number(t.dataset[k]) || 0;
+    the.sort((a, b) => (g(b, 'con') - g(a, 'con')) || (sx === 'tang' ? g(a, 'gia') - g(b, 'gia') : sx === 'giam' ? g(b, 'giaMax') - g(a, 'giaMax') : sx === 'ten' ? ssTen(a.dataset.ten || '', b.dataset.ten || '') : g(a, 'i') - g(b, 'i')));
+    let hien = 0;
+    the.forEach(t => { t.hidden = chiCon && t.dataset.con !== '1'; if (!t.hidden) hien++; l.appendChild(t); });
+    tong += hien;
+    const h = l.previousElementSibling; if (h && h.classList.contains('nhom-h2')) { h.hidden = !hien; l.hidden = !hien; }
+  });
+  const d = $('dem-nhom'); if (d) d.textContent = `${tong} sản phẩm`;
 }
 function chonNhom(k) { loc.n1 = k; loc.n2 = ''; soHien = MOI_TRANG; veDanhSach(); }
 function chonNhom2(k) { loc.n2 = k; soHien = MOI_TRANG; veDanhSach(); }
@@ -1309,7 +1327,11 @@ function dinhTuyen0() {
   if (/^\/nhom\/[^/]+\/?$/.test(location.pathname)) {
     // Trang nhóm hàng do máy chủ dựng sẵn — giữ nguyên; quay lại từ trang khác thì tải lại; không có nhóm này (404) thì hiện trang chủ
     const el = $('ssr-nhom');
-    if (el) { document.title = el.dataset.tieuDe || document.title; dongHopNgam(); return; }
+    if (el) {
+      document.title = el.dataset.tieuDe || document.title; dongHopNgam();
+      const c = document.querySelector('#trang .chips .chip.on'); if (c) c.parentNode.scrollLeft = c.offsetLeft - 16;
+      return;
+    }
     if (location.pathname !== DUONG_DAU || CO_SSR_NHOM) { location.replace(location.pathname); return; }
   }
   if (/^\/san-pham\/?$/.test(location.pathname)) {
