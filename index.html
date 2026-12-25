@@ -92,6 +92,7 @@ img{max-width:100%;display:block}
 a.chip{display:inline-flex;align-items:center}
 .sp[hidden],.luoi[hidden],.nhom-h2[hidden]{display:none}
 .hang2{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.loc .hang2:first-child{margin-top:0}
 .hang2 select,.hang2 label{height:34px;border:1px solid var(--vien);border-radius:10px;background:#fff;font:inherit;font-size:13.5px;padding:0 10px;display:flex;align-items:center;gap:6px;color:var(--chu)}
 .hang2 .dem{margin-left:auto;color:var(--chu2);font-size:13px}
 .chips2{margin-top:8px}
@@ -548,8 +549,6 @@ function veTrangChu() {
   <h1 class="an-sr">CUA Aquarium – cửa hàng thuỷ sinh tại TP.HCM: cá, cây, đèn, lọc, phân nền, phụ kiện bể cá</h1>
   <section id="sanpham">
     <div class="loc"><div class="khung">
-      <div class="chips" id="chips"></div>
-      <div class="chips chips2" id="chips2"></div>
       <div class="hang2">
         <select id="o-sx" onchange="loc.sx=this.value;soHien=MOI_TRANG;veDanhSach()">
           <option value="">Sắp xếp: Nổi bật</option><option value="tang">Giá thấp → cao</option><option value="giam">Giá cao → thấp</option><option value="ten">Tên A → Z</option>
@@ -575,12 +574,7 @@ function locDS() {
 }
 function veDanhSach() {
   const luoi = $('luoi'); if (!luoi) return;
-  const chips = $('chips');
-  chips.innerHTML = [['', 'Tất cả'], ...NHOM.map(n => [n, n])].map(([k, t]) => k && NS.s1.get(k) && loc.n1 !== k ? `<a class="chip" href="/nhom/${NS.s1.get(k)}">${esc(t)}</a>`
-    : `<button class="chip${loc.n1 === k ? ' on' : ''}" onclick="chonNhom(${esc(JSON.stringify(k))})">${esc(t)}</button>`).join('');
-  const n2 = loc.n1 ? [...new Set(GOM.filter(s => s.n1 === loc.n1 && s.n2).map(s => s.n2))] : [];
-  $('chips2').style.display = n2.length > 1 ? '' : 'none';
-  $('chips2').innerHTML = n2.length > 1 ? [['', 'Tất cả ' + loc.n1.toLowerCase()], ...n2.map(n => [n, n])].map(([k, t]) => `<button class="chip${loc.n2 === k ? ' on' : ''}" onclick="chonNhom2(${esc(JSON.stringify(k))})">${esc(t)}</button>`).join('') : '';
+  // Hàng nút nhóm đã bỏ — chọn nhóm bằng menu Danh mục (trang nhóm /nhom/...)
   if (dangTai) { luoi.innerHTML = '<div class="trangthai" style="grid-column:1/-1">Đang tải sản phẩm...</div>'; $('xemthem').innerHTML = ''; $('dem').textContent = ''; return; }
   if (loiTai) { luoi.innerHTML = `<div class="trangthai" style="grid-column:1/-1">${esc(loiTai)}<br><br><button class="nut-phu" onclick="taiHang()">Thử lại</button></div>`; $('xemthem').innerHTML = ''; return; }
   const ds = locDS();
