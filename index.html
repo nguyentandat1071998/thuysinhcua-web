@@ -274,6 +274,10 @@ a.nut-them{display:flex;align-items:center;justify-content:center}
 .ds-lk a:hover{color:var(--xanh);text-decoration:underline}
 .ds-lk span{color:var(--do);font-weight:700;font-size:13px;white-space:nowrap}
 .khoi[id^="nhom-"]{scroll-margin-top:80px}
+/* Trang chủ: nhóm hàng + cá cảnh đang bán (máy chủ dựng sẵn cho Google, JS dựng lại giống hệt) */
+.tc-lk{padding-bottom:28px}
+.tc-xem{margin:12px 0 0;font-weight:600}
+.tc-xem a{color:var(--xanh)}
 /* Chân trang */
 .chan{background:#0B3B30;color:#D5E8E1;margin-top:10px}
 .chan .khung{padding:28px 16px;display:grid;grid-template-columns:1.25fr .9fr .9fr 1.35fr;gap:22px}
@@ -322,6 +326,7 @@ a.nut-them{display:flex;align-items:center;justify-content:center}
 </header>
 
 <main id="trang"></main>
+<div id="tc-lk"></div>
 
 <footer class="chan">
   <div class="khung">
@@ -452,6 +457,28 @@ function gomNhom() {
 const anhTu = (id, nho) => String(id || '').startsWith('drv:') ? anh(id.slice(4), nho ? 200 : 1000) : anhShp(id, nho);
 const khoangGia = (x) => x.gMin === x.gMax ? fmt(x.gMin) : `${fmt(x.gMin)} – ${fmt(x.gMax)}`;
 
+// Liên kết cuối trang chủ — PHẢI giống webTCLk() của worker (máy chủ dựng sẵn cho Google)
+const slugNhom = (s) => boDau(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+function htmlTCLk(ds) {
+  const con = ds.filter(x => x.con);
+  const dem = new Map(); con.forEach(x => { const k = x.n1 || 'Sản phẩm khác'; dem.set(k, (dem.get(k) || 0) + 1); });
+  const nhom = [...dem].sort((a, b) => b[1] - a[1] || ssTen(a[0], b[0]));
+  if (!nhom.length) return '';
+  const ca = con.filter(x => x.n2 === 'Cá cảnh').sort((a, b) => ssTen(a.ten, b.ten));
+  const n1Ca = ca[0]?.n1 || '';
+  return `<section class="khung tc-lk">
+<div class="khoi"><h2>Nhóm hàng</h2><nav class="ds-muc">${nhom.map(([k, n]) => `<a href="/san-pham#nhom-${slugNhom(k)}">${esc(k)} (${n})</a>`).join('')}</nav></div>
+${ca.length ? `<div class="khoi"><h2>Cá cảnh đang bán (${ca.length})</h2><ul class="ds-lk">${ca.map(x => `<li><a href="/sp/${encodeURIComponent(x.g)}">${esc(x.ten)}</a> <span>${khoangGia(x)}</span></li>`).join('')}</ul>${n1Ca ? `<p class="tc-xem"><a href="/san-pham#nhom-${slugNhom(n1Ca)}">Xem tất cả ${esc(n1Ca.toLowerCase())} →</a></p>` : ''}</div>` : ''}
+</section>`;
+}
+// Chỉ hiện ở trang chủ (đang có lưới sản phẩm); chưa tải xong dữ liệu thì giữ bản máy chủ dựng sẵn
+function capNhatTCLk() {
+  let el = $('tc-lk');
+  if (!el) { el = document.createElement('div'); el.id = 'tc-lk'; $('trang').after(el); }
+  const tc = !!$('luoi');
+  el.hidden = !tc;
+  if (tc && !dangTai && GOM.length) { const h = htmlTCLk(GOM); if (el._h !== h) { el.innerHTML = h; el._h = h; } }
+}
 function veTrangChu() {
   $('trang').innerHTML = `
   <h1 class="an-sr">CUA Aquarium – cửa hàng thuỷ sinh tại TP.HCM: cá, cây, đèn, lọc, phân nền, phụ kiện bể cá</h1>
@@ -1224,7 +1251,8 @@ document.addEventListener('click', (e) => {
   e.preventDefault(); diToi(href);
 });
 window.addEventListener('popstate', () => dinhTuyen());
-function dinhTuyen() {
+function dinhTuyen() { dinhTuyen0(); capNhatTCLk(); }
+function dinhTuyen0() {
   // Trang sản phẩm dùng đường dẫn thật /sp/<tên> (Google đọc được); giỏ hàng / đơn hàng vẫn dùng #/
   let h = location.hash && location.hash !== '#' && location.hash !== '#/' ? location.hash : '#/';
   const mSp = h.match(/^#\/sp\/([^/]+)(?:\/([^/]+))?$/);
